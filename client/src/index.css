@@ -1,0 +1,101 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Nature-inspired Slovenian palette */
+  --background: hsl(120, 15%, 97%);
+  --foreground: hsl(120, 10%, 15%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(120, 10%, 15%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(120, 10%, 15%);
+  
+  /* Forest green primary */
+  --primary: hsl(140, 40%, 35%);
+  --primary-foreground: hsl(0, 0%, 98%);
+  
+  /* River blue secondary */
+  --secondary: hsl(200, 35%, 45%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  
+  /* Soft earth muted tones */
+  --muted: hsl(120, 15%, 92%);
+  --muted-foreground: hsl(120, 10%, 45%);
+  
+  /* Warm accent */
+  --accent: hsl(35, 60%, 55%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  
+  --border: hsl(120, 15%, 87%);
+  --input: hsl(120, 15%, 87%);
+  --ring: hsl(140, 40%, 35%);
+  
+  --font-sans: "Inter", sans-serif;
+  --font-serif: "Playfair Display", serif;
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: hsl(120, 10%, 8%);
+  --foreground: hsl(120, 5%, 90%);
+  --card: hsl(120, 10%, 12%);
+  --card-foreground: hsl(120, 5%, 90%);
+  --popover: hsl(120, 10%, 12%);
+  --popover-foreground: hsl(120, 5%, 90%);
+  
+  --primary: hsl(140, 35%, 45%);
+  --primary-foreground: hsl(120, 10%, 8%);
+  
+  --secondary: hsl(200, 30%, 55%);
+  --secondary-foreground: hsl(120, 10%, 8%);
+  
+  --muted: hsl(120, 10%, 15%);
+  --muted-foreground: hsl(120, 5%, 60%);
+  
+  --accent: hsl(35, 55%, 60%);
+  --accent-foreground: hsl(120, 10%, 8%);
+  
+  --border: hsl(120, 10%, 18%);
+  --input: hsl(120, 10%, 18%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+
+  .hero-gradient {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  }
+
+  .map-container {
+    height: 500px;
+    border-radius: var(--radius);
+  }
+
+  .filter-button {
+    transition: all 0.2s ease;
+  }
+
+  .filter-button:hover {
+    transform: translateY(-1px);
+  }
+
+  .card-hover {
+    transition: all 0.3s ease;
+  }
+
+  .card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  }
+}
