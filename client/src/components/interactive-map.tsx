@@ -18,6 +18,10 @@ export function InteractiveMap() {
     queryKey: ["/api/attractions"],
   });
 
+  const { data: pois } = useQuery({
+    queryKey: ["/api/pois"],
+  });
+
   useEffect(() => {
     // Load Leaflet CSS and JS
     const link = document.createElement("link");
@@ -40,10 +44,10 @@ export function InteractiveMap() {
   }, []);
 
   useEffect(() => {
-    if (mapInstanceRef.current && attractions) {
+    if (mapInstanceRef.current && (attractions || pois)) {
       updateMarkers();
     }
-  }, [attractions, language]);
+  }, [attractions, pois, language]);
 
   const initializeMap = () => {
     if (!mapRef.current || !window.L) return;
@@ -60,7 +64,7 @@ export function InteractiveMap() {
   };
 
   const updateMarkers = () => {
-    if (!mapInstanceRef.current || !attractions || !window.L) return;
+    if (!mapInstanceRef.current || !window.L) return;
 
     // Clear existing markers
     mapInstanceRef.current.eachLayer((layer: any) => {
@@ -69,13 +73,15 @@ export function InteractiveMap() {
       }
     });
 
-    // Add new markers
-    attractions.forEach((attraction) => {
+    // Add attraction markers
+    attractions?.forEach((attraction) => {
       const marker = window.L.marker([attraction.latitude, attraction.longitude])
         .addTo(mapInstanceRef.current);
 
-      const name = language === "sl" ? attraction.name_sl : attraction.name_en;
-      const description = language === "sl" ? attraction.description_sl : attraction.description_en;
+      const name = language === "sl" ? attraction.name_sl : 
+                  language === "de" ? attraction.name_de : attraction.name_en;
+      const description = language === "sl" ? attraction.description_sl : 
+                         language === "de" ? attraction.description_de : attraction.description_en;
       
       marker.bindPopup(`
         <div style="max-width: 200px;">
@@ -90,6 +96,58 @@ export function InteractiveMap() {
             font-size: 12px;
             text-transform: capitalize;
           ">${attraction.category}</span>
+        </div>
+      `);
+    });
+
+    // Add POI markers with different icons
+    pois?.forEach((poi: any) => {
+      const iconMap: any = {
+        wc: "🚻",
+        parking: "🅿️", 
+        gas_station: "⛽",
+        rv_stop: "🚐"
+      };
+
+      const iconHtml = iconMap[poi.type] || "📍";
+      const customIcon = window.L.divIcon({
+        html: `<div style="font-size: 20px;">${iconHtml}</div>`,
+        className: 'custom-marker',
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
+      });
+
+      const marker = window.L.marker([poi.latitude, poi.longitude], { icon: customIcon })
+        .addTo(mapInstanceRef.current);
+
+      const name = language === "sl" ? poi.name_sl : 
+                  language === "de" ? poi.name_de : poi.name_en;
+      const description = language === "sl" ? poi.description_sl : 
+                         language === "de" ? poi.description_de : poi.description_en;
+      
+      let realTimeInfo = "";
+      if (poi.real_time_data) {
+        if (poi.type === "parking" && poi.real_time_data.available_spaces) {
+          realTimeInfo = `<br><small style="color: green;">🚗 ${poi.real_time_data.available_spaces}/${poi.real_time_data.total_spaces} ${t("prostih", "available", "verfügbar")}</small>`;
+        } else if (poi.type === "wc" && poi.real_time_data.occupancy) {
+          realTimeInfo = `<br><small style="color: green;">✅ ${t("Na voljo", "Available", "Verfügbar")}</small>`;
+        }
+      }
+
+      marker.bindPopup(`
+        <div style="max-width: 200px;">
+          <strong>${iconHtml} ${name}</strong><br>
+          ${description ? `<p style="margin: 8px 0; font-size: 14px;">${description}</p>` : ''}
+          ${realTimeInfo}
+          <br><span style="
+            display: inline-block;
+            padding: 2px 8px;
+            background: hsl(200, 35%, 45%);
+            color: white;
+            border-radius: 12px;
+            font-size: 12px;
+            text-transform: capitalize;
+          ">${poi.type.replace('_', ' ')}</span>
         </div>
       `);
     });

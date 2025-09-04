@@ -1,11 +1,11 @@
 import { createContext, useContext, useState, useEffect } from "react";
 
-type Language = "sl" | "en";
+type Language = "sl" | "en" | "de";
 
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
-  t: (slText: string, enText: string) => string;
+  t: (slText: string, enText: string, deText?: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -15,7 +15,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const savedLanguage = localStorage.getItem("language") as Language;
-    if (savedLanguage && (savedLanguage === "sl" || savedLanguage === "en")) {
+    if (savedLanguage && (savedLanguage === "sl" || savedLanguage === "en" || savedLanguage === "de")) {
       setLanguage(savedLanguage);
     }
   }, []);
@@ -25,8 +25,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("language", lang);
   };
 
-  const t = (slText: string, enText: string) => {
-    return language === "sl" ? slText : enText;
+  const t = (slText: string, enText: string, deText?: string) => {
+    if (language === "sl") return slText;
+    if (language === "de" && deText) return deText;
+    return enText;
   };
 
   return (

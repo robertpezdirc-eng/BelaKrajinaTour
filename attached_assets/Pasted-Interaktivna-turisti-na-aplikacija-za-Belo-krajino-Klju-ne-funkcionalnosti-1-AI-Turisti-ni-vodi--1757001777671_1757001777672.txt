@@ -1,0 +1,75 @@
+Interaktivna turistična aplikacija za Belo krajino
+🎯 Ključne funkcionalnosti
+1. AI Turistični vodič
+
+Glasovni in besedilni AI pomočnik: Ponuja personalizirane informacije o destinaciji, priporoča aktivnosti glede na interese uporabnika in odgovarja na vprašanja v realnem času.
+
+Samodejno prepoznavanje lokacije: AI prepozna, kje se uporabnik nahaja, in ponudi informacije o najbližjih znamenitostih, restavracijah, WC-jih in drugih točkah zanimanja.
+
+Multijezičnost: Podpora za več jezikov, vključno s slovenščino, angleščino in nemščino.
+
+2. Interaktivni zemljevid
+
+Dinamične točke zanimanja: Označene so naravne in kulturne znamenitosti, restavracije, prenočišča, WC-ji, parkirišča, bencinske črpalke in postajališča za avtodome.
+
+Filtriranje po kategorijah: Uporabniki lahko filtrirajo točke zanimanja glede na vrsto aktivnosti (npr. pohodništvo, kolesarjenje, kulinarika).
+
+Real-time podatki: Prikaz trenutne zasedenosti parkirišč, WC-jev in drugih objektov.
+
+3. Rezervacije in naročila
+
+Naročanje hrane in pijače: Možnost naročila vnaprej ali preko aplikacije v restavracijah in gostilnah.
+
+Rezervacija prenočišč: Uporabniki lahko rezervirajo sobe, apartmaje, kamp prostore ali glamping nastanitve.
+
+Ceniki in posebne ponudbe: Dostop do aktualnih cenikov in promocijskih akcij lokalnih ponudnikov.
+
+4. Aktivnosti in doživetja
+
+Adrenalinske aktivnosti: Informacije o raftingih po reki Kolpi, kolesarskih poteh, ribolovu in drugih aktivnostih.
+
+Kulturna doživetja: Pohodi po botaničnih vrtovih, obisk naravnih rezervatov, vinskih poti in tradicionalnih zidanic.
+
+Tradicionalna kulinarika: Poudarek na lokalnih jedeh, kot sta belokranjska pogača in štruklji.
+
+5. Dostopnost in uporabniška prijaznost
+
+Prilagojenost za invalide: Informacije o dostopnih poteh, WC-jih in objektih.
+
+Večjezičnost: Aplikacija podpira več jezikov, vključno s slovenščino, angleščino in nemščino.
+
+Uporabniški vmesnik: Intuitiven in enostaven za uporabo, primeren za vse starostne skupine.
+
+6. Trajnostni turizem
+
+Ekološki nasveti: Poudarek na trajnostnem ravnanju z okoljem, reciklaži in spoštovanju narave.
+
+Podpora lokalnim skupnostim: Spodbujanje obiskov manjših krajev in sodelovanje z lokalnimi ponudniki.
+
+Zmanjševanje ogljičnega odtisa: Priporočila za uporabo javnega prevoza, kolesarjenje in hojo.
+
+🎨 Oblikovanje in uporabniška izkušnja
+
+Vizualna identiteta: Uporaba naravnih barv in elementov, ki odražajo lepoto Bele krajine.
+
+Fotografije: Visokokakovostne slike reke Kolpe, vinogradov, zidanic, botaničnih vrtov in kulturnih znamenitosti.
+
+Uporabniški tokovi: Enostaven dostop do vseh funkcionalnosti preko glavnega menija in iskalne vrstice.
+
+📈 Tehnična zasnova
+
+Platforma: Na voljo za iOS, Android in spletne brskalnike.
+
+Tehnologije: Uporaba naprednih tehnologij za AI, obdelavo naravnega jezika, GPS sledenje in obogatene resničnosti.
+
+Povezljivost: Integracija z obstoječimi sistemi lokalnih ponudnikov za rezervacije in naročila.
+
+📊 Prednosti aplikacije
+
+Povečanje števila obiskovalcev: Pritegnitev novih turistov in povečanje dolžine bivanja.
+
+Podpora lokalnemu gospodarstvu: Spodbujanje obiska manjših krajev in sodelovanje z lokalnimi ponudniki.
+
+Trajnostni razvoj: Spodbujanje odgovornega in trajnostnega turizma.
+
+Izboljšana uporabniška izkušnja: Ponuja personalizirane informacije in enostaven dostop do vseh potrebnih storitev.

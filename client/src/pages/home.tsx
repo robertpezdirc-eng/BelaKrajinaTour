@@ -13,6 +13,9 @@ import { ActivityCard } from "@/components/activity-card";
 import { CuisineCard } from "@/components/cuisine-card";
 import { AccommodationCard } from "@/components/accommodation-card";
 import { EventCalendar } from "@/components/event-calendar";
+import { AiGuide } from "@/components/ai-guide";
+import { SustainabilityPanel } from "@/components/sustainability-panel";
+import { ReservationForm } from "@/components/reservation-form";
 import { useToast } from "@/hooks/use-toast";
 import type { Attraction, Activity, Cuisine, Accommodation } from "@shared/schema";
 
@@ -22,6 +25,7 @@ export default function Home() {
   const [activeFilter, setActiveFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [email, setEmail] = useState("");
+  const [showReservationForm, setShowReservationForm] = useState(false);
 
   const { data: attractions } = useQuery<Attraction[]>({
     queryKey: ["/api/attractions"],
@@ -312,7 +316,17 @@ export default function Home() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filterContent(accommodations || [], activeFilter).map((accommodation) => (
-              <AccommodationCard key={accommodation.id} accommodation={accommodation} />
+              <div key={accommodation.id} className="relative">
+                <AccommodationCard accommodation={accommodation} />
+                <Button
+                  className="absolute bottom-4 right-4 bg-primary hover:bg-primary/90"
+                  size="sm"
+                  onClick={() => setShowReservationForm(true)}
+                  data-testid={`reserve-${accommodation.id}`}
+                >
+                  {t("Rezerviraj", "Reserve", "Reservieren")}
+                </Button>
+              </div>
             ))}
           </div>
         </div>
@@ -320,6 +334,21 @@ export default function Home() {
 
       {/* Events Calendar */}
       <EventCalendar />
+
+      {/* AI Guide */}
+      <AiGuide />
+
+      {/* Sustainability Panel */}
+      <SustainabilityPanel />
+
+      {/* Reservation Form Modal */}
+      {showReservationForm && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-background rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <ReservationForm onClose={() => setShowReservationForm(false)} />
+          </div>
+        </div>
+      )}
 
       {/* Social Share Section */}
       <section className="py-16 bg-primary text-primary-foreground">

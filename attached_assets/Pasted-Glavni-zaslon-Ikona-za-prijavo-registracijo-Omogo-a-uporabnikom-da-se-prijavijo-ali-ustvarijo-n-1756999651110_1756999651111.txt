@@ -1,0 +1,54 @@
+Glavni zaslon
+
+Ikona za prijavo / registracijo: Omogoča uporabnikom, da se prijavijo ali ustvarijo nov račun.
+
+Ikona za profil uporabnika: Dostop do osebnih podatkov in nastavitev.
+
+Ikona za nastavitve: Omogoča prilagajanje nastavitev aplikacije.
+
+🗺️ Zemljevid
+
+Ikona za zemljevid: Prikaz interaktivnega zemljevida z označenimi točkami zanimanja.
+
+Ikona za iskanje: Omogoča iskanje po točkah zanimanja, aktivnostih ali nastanitvah.
+
+Ikona za filtriranje: Omogoča filtriranje vsebin po kategorijah (npr. narava, kultura, kulinarika).
+
+Ikona za lokacijo uporabnika: Prikaz trenutne lokacije uporabnika na zemljevidu.
+
+📌 Točke zanimanja
+
+Ikona za naravne znamenitosti: Povezava do seznama naravnih znamenitosti, kot so Krajinski park Kolpa, izvir Krupe, Mirna gora, Črna človeška ribica.
+
+Ikona za kulturne znamenitosti: Povezava do seznama kulturnih znamenitosti, kot so Metliški grad, Belokranjski muzej, Muzejska hiša Semič.
+
+Ikona za aktivnosti: Povezava do seznama aktivnosti, kot so kolesarjenje, rafting na reki Kolpi, pohodništvo.
+
+Ikona za kulinariko: Povezava do seznama lokalnih specialitet, kot so belokranjska pogača, Metliška črnina vino, domače pijače.
+
+Ikona za prenočišča: Povezava do seznama kampov, glamping nastanitev, turističnih kmetij.
+
+Ikona za dogodke: Povezava do koledarja prihajajočih dogodkov in festivalov v regiji.
+
+♿ Dostopnost za invalide
+
+Ikona za dostopnost: Povezava do informacij o dostopnih točkah in objektih za invalide.
+
+Ikona za prilagojene poti: Prikaz poti, primerne za invalide, z informacijami o klančinah, dvigalih in drugih prilagoditvah.
+belakrajina.si
++1
+Inštitut RS za socialno varstvo -
+
+🍽️ Restavracije in cene
+
+Ikona za restavracije: Povezava do seznama restavracij v Beli krajini.
+
+Ikona za cene: Prikaz cenikov restavracij in posebnih ponudb.
+
+Ikona za naročanje: Omogoča uporabnikom, da naročijo mizo ali jedi v restavracijah preko aplikacije.
+
+📞 Kontaktne informacije
+
+Ikona za kontakt: Omogoča uporabnikom, da stopijo v stik z organizatorji ali podporo aplikacije.
+
+Ikona za povratne informacije: Omogoča uporabnikom, da pošljejo svoje mnenje ali predloge za izboljšave.

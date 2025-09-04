@@ -103,7 +103,130 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Search
+  // POIs
+  app.get("/api/pois", async (req, res) => {
+    try {
+      const type = req.query.type as string;
+      const pois = type 
+        ? await storage.getPoisByType(type)
+        : await storage.getPois();
+      res.json(pois);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch POIs" });
+    }
+  });
+
+  // Reservations
+  app.get("/api/reservations", async (req, res) => {
+    try {
+      const reservations = await storage.getReservations();
+      res.json(reservations);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch reservations" });
+    }
+  });
+
+  app.post("/api/reservations", async (req, res) => {
+    try {
+      const { user_name, user_email, user_phone, reservation_type, target_id, date, guests, special_requests } = req.body;
+      
+      if (!user_name || !user_email || !reservation_type || !target_id || !date || !guests) {
+        return res.status(400).json({ error: "Missing required reservation fields" });
+      }
+
+      const reservation = await storage.createReservation({
+        user_name,
+        user_email,
+        user_phone,
+        reservation_type,
+        target_id,
+        date: new Date(date),
+        guests,
+        special_requests
+      });
+
+      res.status(201).json(reservation);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create reservation" });
+    }
+  });
+
+  app.patch("/api/reservations/:id/status", async (req, res) => {
+    try {
+      const { status } = req.body;
+      const reservation = await storage.updateReservationStatus(req.params.id, status);
+      
+      if (!reservation) {
+        return res.status(404).json({ error: "Reservation not found" });
+      }
+      
+      res.json(reservation);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update reservation status" });
+    }
+  });
+
+  // Sustainability Tips
+  app.get("/api/sustainability-tips", async (req, res) => {
+    try {
+      const category = req.query.category as string;
+      const tips = category 
+        ? await storage.getSustainabilityTipsByCategory(category)
+        : await storage.getSustainabilityTips();
+      res.json(tips);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch sustainability tips" });
+    }
+  });
+
+  // AI Guide Assistant (mock implementation)
+  app.post("/api/ai-guide", async (req, res) => {
+    try {
+      const { query, language, location } = req.body;
+      
+      if (!query) {
+        return res.status(400).json({ error: "Query is required" });
+      }
+
+      // Simple AI response logic (in production would use actual AI service)
+      let response = "";
+      const lang = language || "sl";
+      
+      if (query.toLowerCase().includes("kje") || query.toLowerCase().includes("where")) {
+        response = lang === "sl" 
+          ? "Pomagam vam najti najbližje znamenitosti. Preverite interaktivni zemljevid za natančne lokacije."
+          : lang === "de"
+          ? "Ich helfe Ihnen, die nächsten Sehenswürdigkeiten zu finden. Schauen Sie sich die interaktive Karte für genaue Standorte an."
+          : "I'll help you find the nearest attractions. Check the interactive map for exact locations.";
+      } else if (query.toLowerCase().includes("aktivnosti") || query.toLowerCase().includes("activity") || query.toLowerCase().includes("aktivität")) {
+        response = lang === "sl"
+          ? "Priporočam kolesarjenje ob Kolpi, rafting ali pohode na Mirno goro. Vse aktivnosti so prilagojene različnim stopnjam zahtevnosti."
+          : lang === "de"
+          ? "Ich empfehle Radfahren entlang der Kolpa, Rafting oder Wanderungen auf den Berg Mirna. Alle Aktivitäten sind an verschiedene Schwierigkeitsgrade angepasst."
+          : "I recommend cycling along Kolpa, rafting, or hiking on Mirna mountain. All activities are adapted to different difficulty levels.";
+      } else {
+        response = lang === "sl"
+          ? "Hvala za vprašanje! Kako vam lahko pomagam pri odkrivanju Bele krajine?"
+          : lang === "de"
+          ? "Danke für Ihre Frage! Wie kann ich Ihnen bei der Entdeckung von Weißkrain helfen?"
+          : "Thank you for your question! How can I help you discover White Carniola?";
+      }
+
+      res.json({ 
+        response,
+        language: lang,
+        suggestions: [
+          lang === "sl" ? "Kjer je najbližji WC?" : lang === "de" ? "Wo ist die nächste Toilette?" : "Where is the nearest restroom?",
+          lang === "sl" ? "Katere aktivnosti priporočate?" : lang === "de" ? "Welche Aktivitäten empfehlen Sie?" : "What activities do you recommend?",
+          lang === "sl" ? "Kako do Izvira Krupe?" : lang === "de" ? "Wie komme ich zur Krupa-Quelle?" : "How to get to Krupa Spring?"
+        ]
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to process AI guide request" });
+    }
+  });
+
+  // Enhanced Search with new content
   app.get("/api/search", async (req, res) => {
     try {
       const query = req.query.q as string;
@@ -111,11 +234,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Search query is required" });
       }
 
-      const [attractions, activities, cuisines, accommodations] = await Promise.all([
+      const [attractions, activities, cuisines, accommodations, pois] = await Promise.all([
         storage.getAttractions(),
         storage.getActivities(),
         storage.getCuisines(),
-        storage.getAccommodations()
+        storage.getAccommodations(),
+        storage.getPois()
       ]);
 
       const searchTerm = query.toLowerCase();
@@ -124,26 +248,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
         attractions: attractions.filter(item => 
           item.name_sl.toLowerCase().includes(searchTerm) ||
           item.name_en.toLowerCase().includes(searchTerm) ||
+          item.name_de.toLowerCase().includes(searchTerm) ||
           item.description_sl.toLowerCase().includes(searchTerm) ||
-          item.description_en.toLowerCase().includes(searchTerm)
+          item.description_en.toLowerCase().includes(searchTerm) ||
+          item.description_de.toLowerCase().includes(searchTerm)
         ),
         activities: activities.filter(item => 
           item.name_sl.toLowerCase().includes(searchTerm) ||
           item.name_en.toLowerCase().includes(searchTerm) ||
+          item.name_de.toLowerCase().includes(searchTerm) ||
           item.description_sl.toLowerCase().includes(searchTerm) ||
-          item.description_en.toLowerCase().includes(searchTerm)
+          item.description_en.toLowerCase().includes(searchTerm) ||
+          item.description_de.toLowerCase().includes(searchTerm)
         ),
         cuisines: cuisines.filter(item => 
           item.name_sl.toLowerCase().includes(searchTerm) ||
           item.name_en.toLowerCase().includes(searchTerm) ||
+          item.name_de.toLowerCase().includes(searchTerm) ||
           item.description_sl.toLowerCase().includes(searchTerm) ||
-          item.description_en.toLowerCase().includes(searchTerm)
+          item.description_en.toLowerCase().includes(searchTerm) ||
+          item.description_de.toLowerCase().includes(searchTerm)
         ),
         accommodations: accommodations.filter(item => 
           item.name_sl.toLowerCase().includes(searchTerm) ||
           item.name_en.toLowerCase().includes(searchTerm) ||
+          item.name_de.toLowerCase().includes(searchTerm) ||
           item.description_sl.toLowerCase().includes(searchTerm) ||
-          item.description_en.toLowerCase().includes(searchTerm)
+          item.description_en.toLowerCase().includes(searchTerm) ||
+          item.description_de.toLowerCase().includes(searchTerm)
+        ),
+        pois: pois.filter(item => 
+          item.name_sl.toLowerCase().includes(searchTerm) ||
+          item.name_en.toLowerCase().includes(searchTerm) ||
+          item.name_de.toLowerCase().includes(searchTerm) ||
+          (item.description_sl && item.description_sl.toLowerCase().includes(searchTerm)) ||
+          (item.description_en && item.description_en.toLowerCase().includes(searchTerm)) ||
+          (item.description_de && item.description_de.toLowerCase().includes(searchTerm))
         )
       };
 
