@@ -1,0 +1,53 @@
+»Ustvari interaktivno spletno aplikacijo za turizem v Beli krajini. Aplikacija naj vključuje:
+
+Interaktivni zemljevid z označenimi glavnimi točkami zanimanja, kot so:
+
+Naravne znamenitosti: Krajinski park Kolpa, izvir Krupe, Mirna gora, Črna človeška ribica.
+
+Kulturne in zgodovinske točke: Metliški grad, Belokranjski muzej, Muzejska hiša Semič.
+
+Aktivnosti: Kolesarjenje, rafting na reki Kolpi, pohodništvo.
+
+Kulinarika: Informacije o lokalnih specialitetah, kot so belokranjska pogača, Metliška črnina vino, domače pijače.
+
+Prenočišča: Seznam kampov, glamping nastanitev, turističnih kmetij.
+
+Interaktivni koledar dogodkov: Prikaz prihajajočih prireditev in festivalov v regiji.
+
+Filtriranje po interesih: Možnost iskanja aktivnosti glede na interese uporabnika (npr. narava, kultura, avantura, kulinarika).
+
+Mobilna optimizacija: Aplikacija naj bo prilagojena za uporabo na mobilnih napravah.
+
+Večjezičnost: Podpora za slovenščino in angleščino.
+
+Integracija z družbenimi omrežji: Možnost deljenja najljubših točk in aktivnosti na družbenih omrežjih.
+
+Aplikacija naj bo uporabniku prijazna, vizualno privlačna in enostavna za navigacijo.
+I feel Slovenia
++4
+belakrajina.si
++4
+belakrajina.si
++4
+belakrajina.si
++7
+belakrajina.si
++7
+ovinu.si
++7
+Facebook
+turizemmaleric.si
++1
+Belokranjski-izdelki.si
+
+🔧 Dodatni nasveti za izboljšanje naloge
+
+Specifičnost: Če imaš posebne želje glede tehnologij (npr. React, Vue.js, Leaflet za zemljevid), jih omenite.
+
+Viri: Če imaš dostop do API-jev ali podatkovnih virov (npr. seznam dogodkov ali prenočišč), jih lahko vključiš v nalogo.
+
+Oblikovanje: Če imaš predloge za barvno shemo ali oblikovalski slog, jih lahko dodaš.
+
+📌 Primer naloge z dodatnimi podrobnostmi
+
+»Ustvari interaktivno spletno aplikacijo za turizem v Beli krajini, ki vključuje zemljevid z označenimi naravnimi znamenitostmi, kulturnimi točkami, aktivnostmi, kulinariko in prenočišči. Aplikacija naj omogoča filtriranje po interesih uporabnika, prikazuje prihajajoče dogodke in omogoča deljenje vsebin na družbenih omrežjih. Naj bo prilagojena za mobilne naprave in podprta v slovenščini ter angleščini.«
