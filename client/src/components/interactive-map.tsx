@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MapContainer, TileLayer, Marker, Popup, ScaleControl } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
@@ -111,6 +111,7 @@ export function InteractiveMap() {
   const { t, language } = useLanguage();
   const [searchQuery, setSearchQuery] = useState("");
   const [filterTypes, setFilterTypes] = useState<string[]>(['kamp', 'restavracija', 'aktivnost', 'narava']);
+  const mapKey = useRef(Math.random().toString(36));
 
   const { data: attractions } = useQuery<Attraction[]>({
     queryKey: ["/api/attractions"],
@@ -219,11 +220,16 @@ export function InteractiveMap() {
 
       {/* Map Container - Full Height */}
       <div className="border border-gray-200 rounded-lg overflow-hidden shadow-md">
-        <MapContainer 
+        <MapContainer
+          key={mapKey.current} 
           center={[45.5830, 15.1330] as [number, number]} 
           zoom={11} 
           style={{ height: "100vh", width: "100%" }}
           className="z-0"
+          whenReady={() => {
+            // Map is ready - no additional setup needed
+            console.log('Map ready');
+          }}
         >
           <TileLayer
             url={`https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/{z}/{x}/{y}?access_token=${import.meta.env.VITE_MAPBOX_ACCESS_TOKEN}`}

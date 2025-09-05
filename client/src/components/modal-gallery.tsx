@@ -22,9 +22,16 @@ export function ModalGallery() {
       try {
         const response = await fetch('/api/locations');
         const data = await response.json();
-        setLocations(data);
+        // Ensure data is an array before setting it
+        if (Array.isArray(data)) {
+          setLocations(data);
+        } else {
+          console.error('Locations data is not an array:', data);
+          setLocations([]);
+        }
       } catch (error) {
         console.error('Failed to fetch locations:', error);
+        setLocations([]);
       }
     };
 
