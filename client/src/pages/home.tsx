@@ -16,7 +16,6 @@ import { EventCalendar } from "@/components/event-calendar";
 import { AiGuide } from "@/components/ai-guide";
 import { SustainabilityPanel } from "@/components/sustainability-panel";
 import { ReservationForm } from "@/components/reservation-form";
-import { PhotoGallery } from "@/components/photo-gallery";
 import { ModalGallery } from "@/components/modal-gallery";
 import { ContactSos } from "@/components/contact-sos";
 import { WeatherWidget } from "@/components/weather-widget";
@@ -360,9 +359,6 @@ export default function Home() {
 
       {/* Sustainability Panel */}
       <SustainabilityPanel />
-
-      {/* Photo Gallery */}
-      <PhotoGallery />
 
       {/* Modal Gallery Button */}
       <ModalGallery />
