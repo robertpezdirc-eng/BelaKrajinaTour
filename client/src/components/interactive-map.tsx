@@ -373,22 +373,6 @@ export function InteractiveMap() {
               <Navigation className="h-4 w-4 mr-2" />
               {t("Moja lokacija", "My location", "Mein Standort")}
             </Button>
-            
-            <Button 
-              onClick={() => {
-                // Set location to Bela krajina center
-                const belakrajinaCords: [number, number] = [45.5830, 15.1330];
-                setUserLocation(belakrajinaCords);
-                if (mapInstance && mapInstance.flyTo) {
-                  mapInstance.flyTo(belakrajinaCords, 12, { animate: true, duration: 1.5 });
-                }
-                alert(t("Lokacija nastavljena na Belo krajino", "Location set to White Carniola", "Standort auf Weißkrain gesetzt"));
-              }}
-              variant="outline"
-              className="bg-green-50 hover:bg-green-100"
-            >
-              📍 {t("Bela krajina", "White Carniola", "Weißkrain")}
-            </Button>
           </div>
         </div>
         
