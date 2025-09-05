@@ -6,7 +6,8 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, MapPin, Utensils, Tent, TreePine, Mountain } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Search, MapPin, Utensils, Tent, TreePine, Mountain, Navigation, Car, Bike, User } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import type { Attraction } from "@shared/schema";
 
@@ -112,6 +113,9 @@ export function InteractiveMap() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterTypes, setFilterTypes] = useState<string[]>(['kamp', 'restavracija', 'aktivnost', 'narava']);
   const [mapStyle, setMapStyle] = useState<'satellite' | 'terrain' | 'streets'>('satellite');
+  const [transportMode, setTransportMode] = useState<'walk' | 'bike' | 'car'>('walk');
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const mapKey = useRef(Math.random().toString(36));
 
   const { data: attractions } = useQuery<Attraction[]>({
@@ -138,28 +142,124 @@ export function InteractiveMap() {
   };
 
   const handleSearch = () => {
-    // Search functionality can be implemented here if needed
+    if (!searchQuery.trim()) return;
+    
+    const results = allLocations.filter(location => 
+      location.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      location.type.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (location.description_sl && location.description_sl.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
+    
+    setSearchResults(results);
+  };
+
+  const handleLocateUser = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
+          setUserLocation(coords);
+        },
+        (error) => {
+          console.error('Geolocation error:', error);
+        }
+      );
+    }
+  };
+
+  const getTransportIcon = () => {
+    switch (transportMode) {
+      case 'bike': return <Bike className="h-4 w-4" />;
+      case 'car': return <Car className="h-4 w-4" />;
+      default: return <User className="h-4 w-4" />;
+    }
   };
 
   return (
     <div className="space-y-6">
-      {/* Search and Filter Controls */}
-      <div className="flex flex-col md:flex-row gap-4">
-        <div className="flex-1 flex gap-2">
-          <Input
-            type="text"
-            placeholder={t("Iščite lokacije...", "Search locations...", "Suchen Sie Standorte...")}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1"
-          />
-          <Button onClick={handleSearch} size="icon">
-            <Search className="h-4 w-4" />
-            <span className="sr-only">
-              {t("Išči", "Search", "Suchen")}
-            </span>
-          </Button>
+      {/* Enhanced Search and Controls */}
+      <div className="space-y-4">
+        <div className="flex flex-col md:flex-row gap-4">
+          <div className="flex-1 flex gap-2">
+            <Input
+              type="text"
+              placeholder={t("Vpiši kamp, restavracija, apartma ali hišno številko", "Enter camp, restaurant, apartment or house number", "Geben Sie Camp, Restaurant, Apartment oder Hausnummer ein")}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+              className="flex-1"
+            />
+            <Button onClick={handleSearch} size="icon">
+              <Search className="h-4 w-4" />
+              <span className="sr-only">
+                {t("Išči", "Search", "Suchen")}
+              </span>
+            </Button>
+          </div>
+          
+          <div className="flex gap-2">
+            <Select value={transportMode} onValueChange={(value: 'walk' | 'bike' | 'car') => setTransportMode(value)}>
+              <SelectTrigger className="w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="walk">
+                  <div className="flex items-center gap-2">
+                    <User className="h-4 w-4" />
+                    {t("Hoja / pes", "Walk / dog", "Zu Fuß / Hund")}
+                  </div>
+                </SelectItem>
+                <SelectItem value="bike">
+                  <div className="flex items-center gap-2">
+                    <Bike className="h-4 w-4" />
+                    {t("Kolo", "Bike", "Fahrrad")}
+                  </div>
+                </SelectItem>
+                <SelectItem value="car">
+                  <div className="flex items-center gap-2">
+                    <Car className="h-4 w-4" />
+                    {t("Avto", "Car", "Auto")}
+                  </div>
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            
+            <Button onClick={handleLocateUser} variant="outline">
+              <Navigation className="h-4 w-4 mr-2" />
+              {t("Moja lokacija", "My location", "Mein Standort")}
+            </Button>
+          </div>
         </div>
+        
+        {/* Search Results */}
+        {searchResults.length > 0 && (
+          <div className="bg-white border rounded-lg p-4 max-h-40 overflow-y-auto">
+            <h4 className="font-semibold mb-2">{t("Rezultati iskanja", "Search results", "Suchergebnisse")}</h4>
+            <ul className="space-y-1">
+              {searchResults.map((result, idx) => (
+                <li 
+                  key={idx}
+                  className="cursor-pointer p-2 hover:bg-gray-100 rounded text-sm"
+                  onClick={() => {
+                    // Focus on this location on map
+                    setSearchResults([]);
+                    setSearchQuery(result.name);
+                  }}
+                >
+                  <div className="font-medium">{result.name}</div>
+                  <div className="text-gray-600 text-xs">
+                    {language === "sl" ? result.description_sl : 
+                     language === "de" ? result.description_de : result.description_en}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+      
+      {/* Filter Controls */}
+      <div className="flex flex-col md:flex-row gap-4">
         
         <div className="flex gap-2 overflow-x-auto">
           {/* Map Style Selector */}
@@ -292,7 +392,129 @@ export function InteractiveMap() {
           )}
           <ScaleControl imperial={false} position="bottomright" />
           
-          {/* Markers removed */}
+          {/* Enhanced markers with search integration */}
+          <MarkerClusterGroup
+            chunkedLoading
+            iconCreateFunction={(cluster: any) => {
+              const count = cluster.getChildCount();
+              let size = 'small';
+              if (count >= 10) size = 'large';
+              else if (count >= 5) size = 'medium';
+              
+              return L.divIcon({
+                html: `<div class="cluster-icon cluster-${size}">${count}</div>`,
+                className: 'custom-marker-cluster',
+                iconSize: [40, 40]
+              });
+            }}
+          >
+            {/* User location marker */}
+            {userLocation && (
+              <Marker 
+                position={userLocation}
+                icon={L.divIcon({
+                  html: '<div style="background: #4F46E5; border: 3px solid white; border-radius: 50%; width: 20px; height: 20px; box-shadow: 0 0 10px rgba(79,70,229,0.5);"></div>',
+                  className: 'user-location-marker',
+                  iconSize: [20, 20],
+                  iconAnchor: [10, 10]
+                })}
+              >
+                <Popup>
+                  <div className="text-center p-2">
+                    <div className="font-bold text-blue-600">
+                      {t("Vaša lokacija", "Your location", "Ihr Standort")}
+                    </div>
+                  </div>
+                </Popup>
+              </Marker>
+            )}
+            
+            {/* Regular location markers */}
+            {filteredLocations.map((location, idx) => {
+            const description = language === "sl" ? location.description_sl :
+                             language === "de" ? location.description_de :
+                             location.description_en;
+
+            const typeTranslations = {
+              kamp: { sl: "kamp", en: "camp", de: "Camp" },
+              restavracija: { sl: "restavracija", en: "restaurant", de: "Restaurant" },
+              aktivnost: { sl: "aktivnost", en: "activity", de: "Aktivität" },
+              narava: { sl: "narava", en: "nature", de: "Natur" }
+            };
+
+            const typeText = language === "sl" ? typeTranslations[location.type].sl :
+                            language === "de" ? typeTranslations[location.type].de :
+                            typeTranslations[location.type].en;
+
+              return (
+                <Marker 
+                  key={`${location.name}-${idx}`} 
+                  position={[location.lat, location.lng] as [number, number]} 
+                  icon={icons[location.type]}
+                >
+                  <Popup>
+                    <div className="max-w-xs text-center p-2">
+                      {location.image && (
+                        <img 
+                          src={location.image} 
+                          alt={location.name}
+                          className="w-full max-w-[200px] h-32 object-cover rounded-lg mb-3 shadow-sm"
+                          loading="lazy"
+                        />
+                      )}
+                      <div className="font-bold text-base mb-2 text-gray-800">{location.name}</div>
+                      {description && (
+                        <div className="text-sm text-gray-600 mb-3 leading-relaxed">{description}</div>
+                      )}
+                      <div className="flex gap-2 justify-center mb-3">
+                        {getTransportIcon()}
+                        <span className="text-sm">
+                          {t(`Način: ${transportMode}`, `Mode: ${transportMode}`, `Modus: ${transportMode}`)}
+                        </span>
+                      </div>
+                      {location.link && (
+                        <div className="mb-3">
+                          <a 
+                            href={location.link} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="inline-block px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-blue-600 transition-colors"
+                          >
+                            {t("Več informacij", "More info", "Mehr Infos")}
+                          </a>
+                        </div>
+                      )}
+                      <div className="inline-block px-3 py-1 bg-green-500 text-white text-sm rounded capitalize shadow-sm">
+                        {typeText}
+                      </div>
+                    </div>
+                  </Popup>
+                </Marker>
+              );
+            })}
+
+            {/* Render attractions if available */}
+            {attractions?.map((attraction, idx) => (
+              <Marker 
+                key={`attraction-${idx}`} 
+                position={[attraction.latitude, attraction.longitude] as [number, number]}
+                icon={icons.narava}
+              >
+                <Popup>
+                  <div className="max-w-xs text-center p-2">
+                    <div className="font-bold text-base mb-2 text-gray-800">
+                      {language === "sl" ? attraction.name_sl : 
+                       language === "de" ? attraction.name_de : attraction.name_en}
+                    </div>
+                    <div className="text-sm text-gray-600 leading-relaxed">
+                      {language === "sl" ? attraction.description_sl : 
+                       language === "de" ? attraction.description_de : attraction.description_en}
+                    </div>
+                  </div>
+                </Popup>
+              </Marker>
+            ))}
+          </MarkerClusterGroup>
         </MapContainer>
       </div>
       
