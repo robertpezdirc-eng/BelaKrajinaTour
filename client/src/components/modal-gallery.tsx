@@ -55,7 +55,7 @@ export function ModalGallery() {
       {/* Fixed Gallery Button */}
       <Button
         onClick={() => setIsModalOpen(true)}
-        className="fixed top-4 right-4 z-50 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg"
+        className="fixed bottom-8 right-8 z-50 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg"
         data-testid="open-gallery-button"
       >
         <Camera className="w-4 h-4 mr-2" />
