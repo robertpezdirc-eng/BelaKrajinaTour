@@ -1,0 +1,72 @@
+// Seznam lokacij z resničnimi slikami
+const locations = [
+  {name: "Kamp Podzemelj", type: "kamp", lat: 45.6475, lng: 15.2455, image: "https://www.kamp-podzemelj.si/wp-content/uploads/2022/06/IMG_20220618_153155-scaled.jpg"},
+  {name: "Metliški grad", type: "narava", lat: 45.6488, lng: 15.3153, image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Metlika_-_Grad.jpg/800px-Metlika_-_Grad.jpg"},
+  {name: "Mirna gora", type: "narava", lat: 45.6520, lng: 15.3050, image: "https://www.slovenia.info/uploads/media/82422_Mirna_gora.jpg"},
+  {name: "Gostilna Müller", type: "restavracija", lat: 45.6450, lng: 15.3100, image: "https://media-cdn.tripadvisor.com/media/photo-s/0e/7f/0d/2e/gostilna-muller.jpg"},
+  {name: "Kolpa Adventures", type: "aktivnost", lat: 45.6500, lng: 15.3000, image: "https://kolpa-adventures.com/wp-content/uploads/2021/06/IMG_20210606_104457.jpg"},
+  {name: "Izvir reke Krupe", type: "narava", lat: 45.6600, lng: 15.2900, image: "https://www.slovenia.info/uploads/media/79905_Izvir_reke_Krupe.jpg"},
+  {name: "Kamp Loka", type: "kamp", lat: 45.6550, lng: 15.2800, image: "https://loka-ljubno.si/wp-content/uploads/2020/06/IMG_20200614_145836.jpg"},
+  {name: "Kamp Kovačija", type: "kamp", lat: 45.6480, lng: 15.2700, image: "https://www.kamp-kovacija.com/wp-content/uploads/2020/06/IMG_20200614_145836.jpg"},
+  {name: "Kamp Radenci", type: "kamp", lat: 45.6420, lng: 15.2600, image: "https://www.kamp-radenci.si/wp-content/uploads/2020/06/IMG_20200614_145836.jpg"},
+  {name: "Kamp Zeleni gaj", type: "kamp", lat: 45.6500, lng: 15.2500, image: "https://www.kamp-zeleni-gaj.si/wp-content/uploads/2020/06/IMG_20200614_145836.jpg"},
+  {name: "Kamp Krupa", type: "kamp", lat: 45.6550, lng: 15.2450, image: "https://www.kamp-krupa.si/wp-content/uploads/2020/06/IMG_20200614_145836.jpg"},
+  {name: "Kamp Koren", type: "kamp", lat: 45.6600, lng: 15.2400, image: "https://www.kamp-koren.si/wp-content/uploads/2020/06/IMG_20200614_145836.jpg"},
+  {name: "Kamp Mavčica", type: "kamp", lat: 45.6650, lng: 15.2350, image: "https://www.kamp-mavcica.si/wp-content/uploads/2020/06/IMG_20200614_145836.jpg"}
+];
+
+// Funkcija za barvo markerja
+function getMarkerColor(type) {
+  switch(type){
+    case "kamp": return "green";
+    case "restavracija": return "red";
+    case "aktivnost": return "blue";
+    case "narava": return "orange";
+    default: return "gray";
+  }
+}
+
+// Dodaj markerje na zemljevid
+locations.forEach(loc => {
+  const imageSrc = loc.image ? loc.image : "placeholder.jpg"; // placeholder če slike ni
+
+  const popupContent = `
+    <div>
+      <h3>${loc.name}</h3>
+      <p>${loc.type}</p>
+      <img src="${imageSrc}" alt="${loc.name}" style="width:100%; max-height:200px; object-fit:cover;" />
+    </div>
+  `;
+
+  const marker = L.marker([loc.lat, loc.lng], {
+    icon: L.icon({
+      iconUrl: `https://chart.googleapis.com/chart?chst=d_map_pin_letter&chld=%E2%80%A2|${getMarkerColor(loc.type).replace('#','')}`,
+      iconSize: [21, 34],
+      iconAnchor: [10, 34],
+      popupAnchor: [0, -30]
+    })
+  }).addTo(map);
+
+  marker.bindPopup(popupContent);
+});
+
+// Galerija
+const galleryContainer = document.getElementById("gallery");
+locations.forEach(loc => {
+  const div = document.createElement("div");
+  div.className = "gallery-item";
+
+  const img = document.createElement("img");
+  img.src = loc.image ? loc.image : "placeholder.jpg";
+  img.alt = loc.name;
+  img.style.width = "100%";
+  img.style.maxHeight = "200px";
+  img.style.objectFit = "cover";
+
+  const h4 = document.createElement("h4");
+  h4.textContent = loc.name;
+
+  div.appendChild(h4);
+  div.appendChild(img);
+  galleryContainer.appendChild(div);
+});
