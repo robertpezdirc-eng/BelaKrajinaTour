@@ -28,25 +28,25 @@ interface RealLocation {
 // Custom ikone za različne tipe lokacij
 const icons = {
   kamp: L.icon({
-    iconUrl: 'https://cdn-icons-png.flaticon.com/512/616/616408.png',
+    iconUrl: 'https://cdn-icons-png.flaticon.com/512/3081/3081648.png', // camp icon
     iconSize: [40, 40],
     iconAnchor: [20, 40],
     popupAnchor: [0, -35]
   }),
   restavracija: L.icon({
-    iconUrl: 'https://cdn-icons-png.flaticon.com/512/685/685352.png',
+    iconUrl: 'https://cdn-icons-png.flaticon.com/512/3595/3595458.png', // restaurant icon
     iconSize: [40, 40],
     iconAnchor: [20, 40],
     popupAnchor: [0, -35]
   }),
   aktivnost: L.icon({
-    iconUrl: 'https://cdn-icons-png.flaticon.com/512/1046/1046784.png',
+    iconUrl: 'https://cdn-icons-png.flaticon.com/512/1046/1046784.png', // activity icon
     iconSize: [40, 40],
     iconAnchor: [20, 40],
     popupAnchor: [0, -35]
   }),
   narava: L.icon({
-    iconUrl: 'https://cdn-icons-png.flaticon.com/512/684/684908.png',
+    iconUrl: 'https://cdn-icons-png.flaticon.com/512/1077/1077114.png', // castle/park icon
     iconSize: [40, 40],
     iconAnchor: [20, 40],
     popupAnchor: [0, -35]
@@ -226,8 +226,10 @@ export function InteractiveMap() {
           className="z-0"
         >
           <TileLayer
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            url={`https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/{z}/{x}/{y}?access_token=${import.meta.env.VITE_MAPBOX_ACCESS_TOKEN}`}
+            attribution='Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Imagery © <a href="https://www.mapbox.com/">Mapbox</a>'
+            tileSize={512}
+            zoomOffset={-1}
             maxZoom={18}
           />
           <ScaleControl imperial={false} position="bottomright" />
