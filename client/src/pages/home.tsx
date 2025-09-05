@@ -17,6 +17,7 @@ import { AiGuide } from "@/components/ai-guide";
 import { SustainabilityPanel } from "@/components/sustainability-panel";
 import { ReservationForm } from "@/components/reservation-form";
 import { PhotoGallery } from "@/components/photo-gallery";
+import { ModalGallery } from "@/components/modal-gallery";
 import { ContactSos } from "@/components/contact-sos";
 import { WeatherWidget } from "@/components/weather-widget";
 import { SocialSharing } from "@/components/social-sharing";
@@ -362,6 +363,9 @@ export default function Home() {
 
       {/* Photo Gallery */}
       <PhotoGallery />
+
+      {/* Modal Gallery Button */}
+      <ModalGallery />
 
       {/* Contact & SOS Information */}
       <ContactSos />
