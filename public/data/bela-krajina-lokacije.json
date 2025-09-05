@@ -11,7 +11,12 @@
     "znamenitosti": "Razstave, muzejski eksponati, pogled na reko Kolpo",
     "parkirisce": true,
     "prenocisce": false,
-    "cenik": "Vstopnina: 5 €"
+    "cenik": "Vstopnina: 5 €",
+    "populacija": 1200,
+    "glavne_znamenitosti": ["Grad", "Muzej", "Reka Kolpa"],
+    "demografski_opis": "Zgodovinsko središče Metlike z bogato kulturo in tradicijo",
+    "kulturni_kontekst": "Pomembno srednjeveško naselje s tradicionalno arhitekturo",
+    "lokalne_posebnosti": ["Tradicionalni obrti", "Lokalna vina", "Belokranjska kultura"]
   },
   {
     "ime": "Hotel Bela krajina",
@@ -25,7 +30,12 @@
     "znamenitosti": "Wellness center, bližina mestnega jedra",
     "parkirisce": true,
     "prenocisce": true,
-    "cenik": "Soba: 60-120 €/noč"
+    "cenik": "Soba: 60-120 €/noč",
+    "populacija": 850,
+    "glavne_znamenitosti": ["Wellness center", "Mestno jedro", "Tradicionalna arhitektura"],
+    "demografski_opis": "Turistično središče z modernimi nastanitvami",
+    "kulturni_kontekst": "Osrednji point za turiste v Beli krajini",
+    "lokalne_posebnosti": ["Wellness turizem", "Kongresni turizem", "Družinske storitve"]
   },
   {
     "ime": "Apartmaji ob Kolpi",

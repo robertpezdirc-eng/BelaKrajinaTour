@@ -1,0 +1,158 @@
+import { useState, useEffect } from "react";
+
+// 1. Baza lokacij Bele krajine
+const lokacije = [
+  {
+    ime: "Metliški grad",
+    tip: "kultura",
+    opis: "Grad z muzejem in razstavami, pomemben za zgodovino regije.",
+    naslov: "Metlika 12, 8330 Metlika",
+    telefon: "+386 7 304 12 00",
+    gps: { lat: 45.655, lng: 15.287 }
+  },
+  {
+    ime: "Restavracija Kolpa",
+    tip: "kulinarika",
+    opis: "Restavracija ob reki Kolpi z lokalnimi specialitetami.",
+    naslov: "Kolpa 12, 8330 Metlika",
+    telefon: "+386 7 312 34 56",
+    gps: { lat: 45.660, lng: 15.290 }
+  },
+  {
+    ime: "Kamp Podzemelj",
+    tip: "prenočišča",
+    opis: "Kamp ob reki Kolpi s šotori, prikolicami in hiškami.",
+    naslov: "Podzemelj 5, 8332 Črnomelj",
+    telefon: "+386 7 312 22 33",
+    gps: { lat: 45.670, lng: 15.305 }
+  }
+  // dodaj ostalih 15 lokacij...
+];
+
+const kategorije = ["narava", "kultura", "avantura", "kulinarika", "prenočišča"];
+
+export default function PlanModeAI() {
+  const [iskanje, setIskanje] = useState("");
+  const [izbranaKategorija, setIzbranaKategorija] = useState<string | null>(null);
+  const [rezultati, setRezultati] = useState<any[]>(lokacije);
+  const [trenutnaPozicija, setTrenutnaPozicija] = useState<{lat:number,lng:number}|null>(null);
+  const [zadnjiSprozeno, setZadnjiSprozeno] = useState<string | null>(null);
+
+  // 2. Dinamično filtriranje
+  useEffect(() => {
+    const filtrirano = lokacije.filter(lok => {
+      const ustrezaIskanju =
+        lok.ime.toLowerCase().includes(iskanje.toLowerCase()) ||
+        lok.opis.toLowerCase().includes(iskanje.toLowerCase());
+      const ustrezaKategoriji = izbranaKategorija ? lok.tip === izbranaKategorija : true;
+      return ustrezaIskanju && ustrezaKategoriji;
+    });
+    setRezultati(filtrirano);
+  }, [iskanje, izbranaKategorija]);
+
+  // 3. Samodejno GPS sledenje in auto-trigger govora
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.watchPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          setTrenutnaPozicija({ lat: latitude, lng: longitude });
+          // preveri bližino vseh lokacij
+          lokacije.forEach(lok => {
+            const d = razdalja(latitude, longitude, lok.gps.lat, lok.gps.lng);
+            if (d < 0.2 && zadnjiSprozeno !== lok.ime) {
+              govor(`Sedaj ste blizu ${lok.ime}. ${lok.opis}. Naslov: ${lok.naslov}. Telefon: ${lok.telefon}`);
+              setZadnjiSprozeno(lok.ime);
+            }
+          });
+        },
+        (err) => console.error(err),
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 5000 }
+      );
+    }
+  }, [zadnjiSprozeno]);
+
+  // 4. Funkcija za govor
+  const govor = (text: string) => {
+    const synth = window.speechSynthesis;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "sl-SI";
+    synth.speak(utterance);
+  };
+
+  // 5. Funkcija za izračun razdalje (v km)
+  const razdalja = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371; // Zemeljski polmer v km
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos((lat1 * Math.PI) / 180) *
+        Math.cos((lat2 * Math.PI) / 180) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  };
+
+  return (
+    <div style={{ padding: "20px", fontFamily: "Arial, sans-serif" }}>
+      <h2>Plan Mode – AI Turistični vodič Bela krajina</h2>
+
+      {/* Iskalno polje */}
+      <input
+        type="text"
+        placeholder="Išči po imenu ali opisu..."
+        value={iskanje}
+        onChange={(e) => setIskanje(e.target.value)}
+        style={{ padding: "10px", width: "100%", marginBottom: "10px" }}
+      />
+
+      {/* Filtri */}
+      <div style={{ marginBottom: "15px" }}>
+        {kategorije.map((kat) => (
+          <button
+            key={kat}
+            onClick={() => setIzbranaKategorija(kat)}
+            style={{
+              margin: "5px",
+              padding: "8px 12px",
+              backgroundColor: izbranaKategorija === kat ? "#4CAF50" : "#ddd",
+              border: "none",
+              borderRadius: "5px",
+              cursor: "pointer"
+            }}
+          >
+            {kat}
+          </button>
+        ))}
+        <button
+          onClick={() => setIzbranaKategorija(null)}
+          style={{
+            margin: "5px",
+            padding: "8px 12px",
+            backgroundColor: "#bbb",
+            border: "none",
+            borderRadius: "5px",
+            cursor: "pointer"
+          }}
+        >
+          Vse
+        </button>
+      </div>
+
+      {/* Prikaz rezultatov */}
+      <div>
+        {rezultati.length === 0 && <div>Ni najdenih lokacij za vaš filter.</div>}
+        {rezultati.map((lok, i) => (
+          <div key={i} style={{ borderBottom: "1px solid #ccc', marginBottom: '10px', paddingBottom: '10px' }}>
+            <strong>{lok.ime}</strong> ({lok.tip})<br/>
+            {lok.opis}<br/>
+            <strong>Naslov:</strong> {lok.naslov}<br/>
+            <strong>Telefon:</strong> {lok.telefon || "ni na voljo"}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

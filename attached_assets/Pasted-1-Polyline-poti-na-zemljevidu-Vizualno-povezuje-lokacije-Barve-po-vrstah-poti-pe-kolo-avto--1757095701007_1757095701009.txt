@@ -1,0 +1,138 @@
+1. Polyline poti na zemljevidu
+
+Vizualno povezuje lokacije.
+
+Barve po vrstah poti: peš, kolo, avto.
+
+Podpora za puščice, ki kažejo smer poti.
+
+const routes = {
+  pes: { path: [], color: "#FF5733" },
+  kolo: { path: [], color: "#33C1FF" },
+  avto: { path: [], color: "#33FF57" },
+};
+
+// Funkcija za dodajanje polyline in puščic
+function addPolylineWithArrows(routeType) {
+  const route = routes[routeType];
+  if (!route.path.length) return;
+
+  const lineSymbol = { path: google.maps.SymbolPath.FORWARD_CLOSED_ARROW, scale: 4, strokeColor: route.color };
+
+  const polyline = new google.maps.Polyline({
+    path: route.path,
+    geodesic: true,
+    strokeColor: route.color,
+    strokeOpacity: 0.8,
+    strokeWeight: 4,
+    icons: [{ icon: lineSymbol, offset: "100%" }],
+  });
+
+  polyline.setMap(map);
+  route.polyline = polyline;
+}
+
+2. Realni časi poti
+
+Izračun časa za peš, kolo in avto glede na razdaljo.
+
+const speeds = { pes: 5, kolo: 15, avto: 50 };
+
+function calculateRouteTime(path, speedKmH) {
+  let totalDistance = 0;
+  for (let i = 0; i < path.length - 1; i++) {
+    const p1 = new google.maps.LatLng(path[i].lat, path[i].lng);
+    const p2 = new google.maps.LatLng(path[i + 1].lat, path[i + 1].lng);
+    totalDistance += google.maps.geometry.spherical.computeDistanceBetween(p1, p2) / 1000;
+  }
+  const timeH = totalDistance / speedKmH;
+  return { hours: Math.floor(timeH), minutes: Math.round((timeH - Math.floor(timeH)) * 60), totalDistance };
+}
+
+3. Dinamično dodajanje novih lokacij
+
+Lokacije se lahko dodajajo sproti.
+
+Polyline se samodejno osveži.
+
+function addLocationToRoute(routeType, newLat, newLng) {
+  const newPoint = { lat: newLat, lng: newLng };
+  routes[routeType].path.push(newPoint);
+
+  if (routes[routeType].polyline) routes[routeType].polyline.setMap(null);
+  addPolylineWithArrows(routeType);
+  addMarkerForNewLocation(routeType);
+}
+
+4. Interaktivni markerji
+
+Klik sproži prikaz informacij in AI vodič.
+
+function addMarkerForNewLocation(routeType) {
+  const lastIndex = routes[routeType].path.length - 1;
+  const point = routes[routeType].path[lastIndex];
+
+  const marker = new google.maps.Marker({
+    position: point,
+    map: map,
+    title: `Lokacija ${lastIndex + 1} (${routeType})`,
+  });
+
+  marker.addListener("click", () => {
+    showLocationInfo(lastIndex, routeType);
+  });
+}
+
+5. AI glasovni vodič
+
+Napredni ukazi: začni, pavza, nadaljuj, navigacija.
+
+const voiceGuideState = { isPlaying: false, currentIndex: 0, currentRoute: null };
+
+function playVoiceGuide(routeType, index) {
+  voiceGuideState.isPlaying = true;
+  voiceGuideState.currentRoute = routeType;
+  voiceGuideState.currentIndex = index;
+}
+
+function pauseVoiceGuide() { voiceGuideState.isPlaying = false; }
+function resumeVoiceGuide() { voiceGuideState.isPlaying = true; }
+
+function navigateToLocation(routeType, index) {
+  const point = routes[routeType].path[index];
+  console.log(`Navigacija do lokacije: (${point.lat}, ${point.lng})`);
+}
+
+6. Demografski podatki in zanimivosti
+
+Prikaz informacij ob kliku na marker.
+
+Podpora za AI glasovni opis.
+
+const locationInfo = [
+  { name: "Lokacija 1", population: 1200, mainAttractions: ["Grad", "Muzej"], description: "Opis lokacije." },
+  { name: "Lokacija 2", population: 800, mainAttractions: ["Cerkev"], description: "Opis lokacije." },
+];
+
+function showLocationInfo(index, routeType) {
+  const info = locationInfo[index];
+  if (!info) return;
+  console.log(`Ime: ${info.name}, Število prebivalcev: ${info.population}, Znamenitosti: ${info.mainAttractions.join(", ")}`);
+}
+
+
+✅ Kaj imaš sedaj profesionalno pripravljeno:
+
+Polyline poti z različnimi vrstami poti.
+
+Realne čase potovanja za vsako pot.
+
+Puščice, ki kažejo smer poti.
+
+Dinamično dodajanje novih lokacij.
+
+Interaktivni markerji s klik funkcionalnostjo.
+
+AI glasovni vodič z naprednimi ukazi.
+
+Prikaz demografskih podatkov in zanimivosti.

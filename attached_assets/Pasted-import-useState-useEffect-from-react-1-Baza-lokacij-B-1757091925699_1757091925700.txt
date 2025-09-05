@@ -1,0 +1,224 @@
+import { useState, useEffect } from "react";
+
+// ---------------------------
+// 1. Baza lokacij Bele krajine
+const lokacije = [
+  {
+    ime: "Metliški grad",
+    tip: "kultura",
+    opis: "Grad z muzejem in razstavami, pomemben za zgodovino regije.",
+    naslov: "Metlika 12, 8330 Metlika",
+    telefon: "+386 7 304 12 00",
+    gps: { lat: 45.655, lng: 15.287 }
+  },
+  {
+    ime: "Restavracija Kolpa",
+    tip: "kulinarika",
+    opis: "Restavracija ob reki Kolpi z lokalnimi specialitetami.",
+    naslov: "Kolpa 12, 8330 Metlika",
+    telefon: "+386 7 312 34 56",
+    gps: { lat: 45.660, lng: 15.290 }
+  },
+  {
+    ime: "Kamp Podzemelj",
+    tip: "prenočišča",
+    opis: "Kamp ob reki Kolpi s šotori, prikolicami in hiškami.",
+    naslov: "Podzemelj 5, 8332 Črnomelj",
+    telefon: "+386 7 312 22 33",
+    gps: { lat: 45.670, lng: 15.305 }
+  }
+  // dodaj ostalih 15 lokacij...
+];
+
+const kategorije = ["narava", "kultura", "avantura", "kulinarika", "prenočišča"];
+
+// ---------------------------
+// 2. Glavna komponenta Plan Mode
+export default function PlanModeAI() {
+  const [iskanje, setIskanje] = useState("");
+  const [izbranaKategorija, setIzbranaKategorija] = useState<string | null>(null);
+  const [rezultati, setRezultati] = useState<any[]>(lokacije);
+  const [trenutnaPozicija, setTrenutnaPozicija] = useState<{lat:number,lng:number}|null>(null);
+  const [zadnjiSprozeno, setZadnjiSprozeno] = useState<string | null>(null);
+
+  // ---------------------------
+  // 3. Dinamično filtriranje
+  useEffect(() => {
+    const filtrirano = lokacije.filter(lok => {
+      const ustrezaIskanju =
+        lok.ime.toLowerCase().includes(iskanje.toLowerCase()) ||
+        lok.opis.toLowerCase().includes(iskanje.toLowerCase());
+      const ustrezaKategoriji = izbranaKategorija ? lok.tip === izbranaKategorija : true;
+      return ustrezaIskanju && ustrezaKategoriji;
+    });
+    setRezultati(filtrirano);
+  }, [iskanje, izbranaKategorija]);
+
+  // ---------------------------
+  // 4. Auto-trigger AI vodič po GPS
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.watchPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          setTrenutnaPozicija({ lat: latitude, lng: longitude });
+          lokacije.forEach(lok => {
+            const d = razdalja(latitude, longitude, lok.gps.lat, lok.gps.lng);
+            if (d < 0.2 && zadnjiSprozeno !== lok.ime) { // bližina 200m
+              govor(`Sedaj ste blizu ${lok.ime}. ${lok.opis}. Naslov: ${lok.naslov}. Telefon: ${lok.telefon}`);
+              setZadnjiSprozeno(lok.ime);
+            }
+          });
+        },
+        (err) => console.error(err),
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 5000 }
+      );
+    }
+  }, [zadnjiSprozeno]);
+
+  // ---------------------------
+  // 5. Funkcija za govor
+  const govor = (text: string) => {
+    const synth = window.speechSynthesis;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "sl-SI";
+    synth.speak(utterance);
+  };
+
+  // ---------------------------
+  // 6. Glasovni input
+  const prepoznavanjeGovora = () => {
+    const recognition = new (window.SpeechRecognition || (window as any).webkitSpeechRecognition)();
+    recognition.lang = "sl-SI";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onresult = (event: any) => {
+      const ukaz = event.results[0][0].transcript.toLowerCase();
+      obdelajUkaz(ukaz);
+    };
+
+    recognition.start();
+  };
+
+  // ---------------------------
+  // 7. Obdelava ukazov
+  const obdelajUkaz = (text: string) => {
+    if (text.includes("najbližja restavracija")) {
+      const restavracije = lokacije.filter(lok => lok.tip === "kulinarika");
+      const najblizja = najblizjaLokacija(restavracije);
+      govor(`Najbližja restavracija je ${najblizja.ime}, oddaljena približno ${izracunRazdalje(najblizja)} km. Naslov: ${najblizja.naslov}. Telefon: ${najblizja.telefon}.`);
+    } else if (text.includes("grad") || text.includes("znamenitost")) {
+      const gradovi = lokacije.filter(lok => lok.tip === "kultura");
+      const najblizjiGrad = najblizjaLokacija(gradovi);
+      govor(`Najbližji grad je ${najblizjiGrad.ime}. ${najblizjiGrad.opis}. Naslov: ${najblizjiGrad.naslov}.`);
+    } else {
+      govor("Opravičujem se, nisem našel informacij za to vprašanje.");
+    }
+  };
+
+  // ---------------------------
+  // 8. Najbližja lokacija
+  const najblizjaLokacija = (seznam: any[]) => {
+    if (!trenutnaPozicija) return seznam[0];
+    let minRazdalja = Infinity;
+    let najblizja = seznam[0];
+    seznam.forEach(lok => {
+      const d = razdalja(trenutnaPozicija.lat, trenutnaPozicija.lng, lok.gps.lat, lok.gps.lng);
+      if (d < minRazdalja) {
+        minRazdalja = d;
+        najblizja = lok;
+      }
+    });
+    return najblizja;
+  };
+
+  // ---------------------------
+  // 9. Izračun razdalje (km)
+  const razdalja = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371;
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos((lat1 * Math.PI) / 180) *
+        Math.cos((lat2 * Math.PI) / 180) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  };
+
+  const izracunRazdalje = (lok: any) => {
+    if (!trenutnaPozicija) return "neznana razdalja";
+    return razdalja(trenutnaPozicija.lat, trenutnaPozicija.lng, lok.gps.lat, lok.gps.lng).toFixed(2);
+  };
+
+  // ---------------------------
+  // 10. Render
+  return (
+    <div style={{ padding: "20px", fontFamily: "Arial, sans-serif" }}>
+      <h2>Plan Mode – AI Turistični vodič Bela krajina</h2>
+
+      {/* Iskalno polje */}
+      <input
+        type="text"
+        placeholder="Išči po imenu ali opisu..."
+        value={iskanje}
+        onChange={(e) => setIskanje(e.target.value)}
+        style={{ padding: "10px", width: "100%", marginBottom: "10px" }}
+      />
+
+      {/* Filtri */}
+      <div style={{ marginBottom: "15px" }}>
+        {kategorije.map((kat) => (
+          <button
+            key={kat}
+            onClick={() => setIzbranaKategorija(kat)}
+            style={{
+              margin: "5px",
+              padding: "8px 12px",
+              backgroundColor: izbranaKategorija === kat ? "#4CAF50" : "#ddd",
+              border: "none",
+              borderRadius: "5px",
+              cursor: "pointer"
+            }}
+          >
+            {kat}
+          </button>
+        ))}
+        <button
+          onClick={() => setIzbranaKategorija(null)}
+          style={{
+            margin: "5px",
+            padding: "8px 12px",
+            backgroundColor: "#bbb",
+            border: "none",
+            borderRadius: "5px",
+            cursor: "pointer"
+          }}
+        >
+          Vse
+        </button>
+      </div>
+
+      {/* Glasovni gumb */}
+      <button onClick={prepoznavanjeGovora} style={{ marginBottom: "15px", padding: "10px 15px", borderRadius: "5px", cursor: "pointer" }}>
+        🎤 Vprašaj AI vodiča
+      </button>
+
+      {/* Prikaz rezultatov */}
+      <div>
+        {rezultati.length === 0 && <div>Ni najdenih lokacij za vaš filter.</div>}
+        {rezultati.map((lok, i) => (
+          <div key={i} style={{ borderBottom: "1px solid #ccc", marginBottom: "10px", paddingBottom: "10px" }}>
+            <strong>{lok.ime}</strong> ({lok.tip})<br/>
+            {lok.opis}<br/>
+            <strong>Naslov:</strong> {lok.naslov}<br/>
+            <strong>Telefon:</strong> {lok.telefon || "ni na voljo"}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

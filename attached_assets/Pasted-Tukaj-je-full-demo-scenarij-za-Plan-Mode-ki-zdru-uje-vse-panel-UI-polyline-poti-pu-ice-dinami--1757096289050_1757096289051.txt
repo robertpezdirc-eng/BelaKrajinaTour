@@ -1,0 +1,173 @@
+Tukaj je full demo scenarij za Plan Mode, ki združuje vse: panel UI, polyline poti, puščice, dinamično dodajanje lokacij, markerje, AI vodič, realne čase, demografske podatke in animacijo poti.
+
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<title>Plan Mode Demo</title>
+<style>
+  body, html { margin: 0; padding: 0; height: 100%; width: 100%; font-family: sans-serif; }
+  #map { width: 100%; height: 100vh; }
+  #control-panel {
+    position: absolute; top: 10px; right: 10px; width: 300px; background: rgba(255,255,255,0.95);
+    padding: 15px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 1000;
+  }
+  #control-panel h3 { margin-top: 0; }
+  #control-panel input, #control-panel select, #control-panel button { margin-bottom: 5px; }
+  #control-panel button { cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div id="control-panel">
+  <h3>Plan Mode Kontrole</h3>
+  <select id="route-select">
+    <option value="pes">Peš</option>
+    <option value="kolo">Kolo</option>
+    <option value="avto">Avto</option>
+  </select>
+
+  <div>
+    <button onclick="playVoiceGuide(routeSelect.value, 0)">Začni</button>
+    <button onclick="pauseVoiceGuide()">Pavza</button>
+    <button onclick="resumeVoiceGuide()">Nadaljuj</button>
+  </div>
+
+  <div>
+    <label>Smer do lokacije:</label>
+    <input type="number" id="navigate-index" placeholder="Vnesi indeks">
+    <button onclick="navigateToLocation(routeSelect.value, parseInt(document.getElementById('navigate-index').value))">Navigiraj</button>
+  </div>
+
+  <div>
+    <label>Dodaj novo lokacijo:</label>
+    <input type="text" id="new-lat" placeholder="Latitude" style="width: 48%; margin-right:2%;">
+    <input type="text" id="new-lng" placeholder="Longitude" style="width: 48%;">
+    <button onclick="addLocationToRoute(routeSelect.value, parseFloat(newLat.value), parseFloat(newLng.value))">Dodaj lokacijo</button>
+  </div>
+
+  <div>
+    <button onclick="showLocationInfo(voiceGuideState.currentIndex, voiceGuideState.currentRoute)">Prikaži info o trenutni lokaciji</button>
+  </div>
+</div>
+
+<script>
+let map;
+let animatedMarker = null;
+
+const routes = {
+  pes: { path: [{lat:45.546,lng:15.180},{lat:45.550,lng:15.190},{lat:45.560,lng:15.200}], color: "#FF5733", polyline: null },
+  kolo: { path: [{lat:45.546,lng:15.180},{lat:45.555,lng:15.195},{lat:45.565,lng:15.205}], color: "#33C1FF", polyline: null },
+  avto: { path: [{lat:45.546,lng:15.180},{lat:45.560,lng:15.210},{lat:45.570,lng:15.220}], color: "#33FF57", polyline: null },
+};
+
+const locationInfo = [
+  { name: "Lokacija 1", population: 1200, mainAttractions: ["Grad","Muzej"], description:"Opis lokacije." },
+  { name: "Lokacija 2", population: 800, mainAttractions: ["Cerkev"], description:"Opis lokacije." },
+  { name: "Lokacija 3", population: 500, mainAttractions: ["Kamp","Reka Kolpa"], description:"Opis lokacije." },
+];
+
+const voiceGuideState = { isPlaying:false, currentIndex:0, currentRoute:null };
+
+function initMap() {
+  map = new google.maps.Map(document.getElementById("map"), { center: {lat:45.546, lng:15.180}, zoom:13 });
+
+  Object.keys(routes).forEach(routeType => {
+    routes[routeType].path.forEach((point,index)=>{
+      const marker = new google.maps.Marker({ position:point, map:map, title:`Lokacija ${index+1} (${routeType})`});
+      marker.addListener("click",()=>showLocationInfo(index,routeType));
+    });
+    addPolylineWithArrows(routeType);
+  });
+}
+
+// Polyline z puščicami
+function addPolylineWithArrows(routeType){
+  const route = routes[routeType];
+  const lineSymbol = { path: google.maps.SymbolPath.FORWARD_CLOSED_ARROW, scale:4, strokeColor:route.color };
+  const polyline = new google.maps.Polyline({
+    path: route.path,
+    geodesic: true,
+    strokeColor: route.color,
+    strokeOpacity:0.8,
+    strokeWeight:4,
+    icons:[{icon:lineSymbol, offset:"100%"}]
+  });
+  polyline.setMap(map);
+  route.polyline = polyline;
+}
+
+// Dinamično dodajanje lokacij
+function addLocationToRoute(routeType, lat, lng){
+  const newPoint={lat,lng};
+  routes[routeType].path.push(newPoint);
+  if(routes[routeType].polyline) routes[routeType].polyline.setMap(null);
+  addPolylineWithArrows(routeType);
+  addMarkerForNewLocation(routeType);
+}
+
+// Dodaj marker za novo lokacijo
+function addMarkerForNewLocation(routeType){
+  const lastIndex=routes[routeType].path.length-1;
+  const point=routes[routeType].path[lastIndex];
+  const marker=new google.maps.Marker({position:point,map:map,title:`Lokacija ${lastIndex+1} (${routeType})`});
+  marker.addListener("click",()=>showLocationInfo(lastIndex,routeType));
+}
+
+// Prikaz info o lokaciji + AI vodič
+function showLocationInfo(index,routeType){
+  voiceGuideState.currentIndex=index;
+  voiceGuideState.currentRoute=routeType;
+  const info=locationInfo[index]||{name:"Neznana",population:"-",mainAttractions:[],description:"Ni info"};
+  console.log(`Lokacija ${index+1} (${routeType}): Ime:${info.name}, Prebivalci:${info.population}, Znamenitosti:${info.mainAttractions.join(", ")}, Opis:${info.description}`);
+}
+
+// AI glasovni vodič
+function playVoiceGuide(routeType,index){voiceGuideState.isPlaying=true;voiceGuideState.currentRoute=routeType;voiceGuideState.currentIndex=index;animateRoute(routeType);}
+function pauseVoiceGuide(){voiceGuideState.isPlaying=false;}
+function resumeVoiceGuide(){voiceGuideState.isPlaying=true;animateRoute(voiceGuideState.currentRoute);}
+function navigateToLocation(routeType,index){const p=routes[routeType].path[index];map.panTo(p);}
+
+// Animacija markerja po poti
+function animateRoute(routeType){
+  if(!voiceGuideState.isPlaying) return;
+  const path=routes[routeType].path;
+  if(!path||path.length===0) return;
+  let i=voiceGuideState.currentIndex;
+  if(!animatedMarker) animatedMarker=new google.maps.Marker({position:path[i],map:map,icon:{path:google.maps.SymbolPath.CIRCLE,scale:6,fillColor:"#FF0000",fillOpacity:1,strokeColor:"#FFFFFF",strokeWeight:2}});
+  
+  function move(){if(!voiceGuideState.isPlaying||i>=path.length)return;
+    animatedMarker.setPosition(path[i]);
+    showLocationInfo(i,routeType);
+    i++; voiceGuideState.currentIndex=i;
+    if(i<path.length) setTimeout(move,1500);
+  }
+  move();
+}
+</script>
+
+<script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=geometry" async defer></script>
+</body>
+</html>
+
+
+✅ Kaj ta full demo omogoča:
+
+Celovit panel UI za vse poti.
+
+Polyline poti z puščicami in smooth animacijo.
+
+Markerji za vsako lokacijo s klik funkcionalnostjo.
+
+Dinamično dodajanje lokacij med uporabo.
+
+AI glasovni vodič z ukazi Začni, Pavza, Nadaljuj.
+
+Navigacija do poljubne lokacije.
+
+Prikaz demografskih podatkov in zanimivosti.
+
+Animacija highlighta trenutne lokacije med AI vodičem.
+
+Vse integrirano in vizualno profesionalno.

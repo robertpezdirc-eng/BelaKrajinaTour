@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { MapContainer, TileLayer, Marker, Popup, ScaleControl, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, ScaleControl, useMap, Polyline } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -9,8 +9,11 @@ import 'leaflet-routing-machine';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, MapPin, Utensils, Tent, TreePine, Mountain, Navigation, Car, Bike, User } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Search, MapPin, Utensils, Tent, TreePine, Mountain, Navigation, Car, Bike, User, Play, Pause, SkipForward, Plus, Info } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
+import { useToast } from "@/hooks/use-toast";
 import type { Attraction } from "@shared/schema";
 
 interface RealLocation {
@@ -37,6 +40,35 @@ interface RealLocation {
   parking_available?: boolean;
   wifi_available?: boolean;
   pet_friendly?: boolean;
+}
+
+interface AdvancedLocation {
+  ime: string;
+  tip: string;
+  gps: { lat: number; lng: number };
+  populacija?: number;
+  glavne_znamenitosti?: string[];
+  demografski_opis?: string;
+  kulturni_kontekst?: string;
+  lokalne_posebnosti?: string[];
+  opis: string;
+  znamenitosti: string;
+  cas_potovanja: { hoda: string; kolo: string; avto: string };
+  naslov: string;
+  telefon?: string;
+  cenik: string;
+}
+
+interface RouteState {
+  path: Array<{ lat: number; lng: number }>;
+  color: string;
+  polyline?: L.Polyline;
+}
+
+interface VoiceGuideState {
+  isPlaying: boolean;
+  currentIndex: number;
+  currentRoute: 'pes' | 'kolo' | 'avto' | null;
 }
 
 // Custom ikone za različne tipe lokacij
@@ -496,6 +528,9 @@ const additionalLocations: RealLocation[] = [
 
 export function InteractiveMap() {
   const { t, language } = useLanguage();
+  const { toast } = useToast();
+  
+  // Existing states
   const [searchQuery, setSearchQuery] = useState("");
   const [filterTypes, setFilterTypes] = useState<string[]>(['kamp', 'restavracija', 'aktivnost', 'narava', 'turisticna_kmetija', 'parkirisce', 'grad', 'naslov']);
   const [mapStyle, setMapStyle] = useState<'satellite' | 'terrain' | 'streets'>('satellite');
@@ -508,6 +543,32 @@ export function InteractiveMap() {
   const [currentInstructions, setCurrentInstructions] = useState<string[]>([]);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const mapKey = useRef(Math.random().toString(36));
+  
+  // NEW REVOLUTIONARY AI-POWERED NAVIGATION STATES 🚀
+  const [routes, setRoutes] = useState<{
+    pes: RouteState;
+    kolo: RouteState;
+    avto: RouteState;
+  }>({
+    pes: { path: [], color: "#FF5733" }, // Orange for walking
+    kolo: { path: [], color: "#33C1FF" }, // Blue for cycling  
+    avto: { path: [], color: "#33FF57" } // Green for driving
+  });
+  
+  const [voiceGuideState, setVoiceGuideState] = useState<VoiceGuideState>({
+    isPlaying: false,
+    currentIndex: 0,
+    currentRoute: null
+  });
+  
+  const [animatedMarker, setAnimatedMarker] = useState<L.Marker | null>(null);
+  const [selectedRoute, setSelectedRoute] = useState<'pes' | 'kolo' | 'avto'>('pes');
+  const [newLocationLat, setNewLocationLat] = useState('');
+  const [newLocationLng, setNewLocationLng] = useState('');
+  const [navigateToIndex, setNavigateToIndex] = useState('');
+  const [showControlPanel, setShowControlPanel] = useState(true);
+  const [advancedLocations, setAdvancedLocations] = useState<AdvancedLocation[]>([]);
+  const [selectedLocationInfo, setSelectedLocationInfo] = useState<AdvancedLocation | null>(null);
   
   // Helper functions
   const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
@@ -530,6 +591,164 @@ export function InteractiveMap() {
     const speed = speeds[mode as keyof typeof speeds] || speeds.walk;
     return Math.round(distanceMeters / speed / 60); // minutes
   };
+  
+  // 🚀 REVOLUTIONARY AI-POWERED NAVIGATION FUNCTIONS
+  
+  // REAL-TIME TRAVEL TIME CALCULATIONS ⏱️
+  const calculateRouteTime = (path: Array<{lat: number, lng: number}>, transportMode: 'pes' | 'kolo' | 'avto') => {
+    if (path.length < 2) return { hours: 0, minutes: 0, totalDistance: 0 };
+    
+    let totalDistance = 0;
+    for (let i = 0; i < path.length - 1; i++) {
+      totalDistance += calculateDistance(path[i].lat, path[i].lng, path[i + 1].lat, path[i + 1].lng);
+    }
+    
+    const speeds = { pes: 5, kolo: 15, avto: 50 }; // km/h
+    const timeH = (totalDistance / 1000) / speeds[transportMode];
+    
+    return {
+      hours: Math.floor(timeH),
+      minutes: Math.round((timeH - Math.floor(timeH)) * 60),
+      totalDistance: totalDistance / 1000 // Convert to km
+    };
+  };
+  
+  // AI VOICE GUIDE FUNCTIONS 🎤
+  const speakText = (text: string) => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "sl-SI";
+      utterance.rate = 0.9;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+  };
+  
+  // DYNAMIC LOCATION ADDITION ⚡
+  const addLocationToRoute = (routeType: 'pes' | 'kolo' | 'avto', lat: number, lng: number) => {
+    const newPoint = { lat, lng };
+    setRoutes(prev => ({
+      ...prev,
+      [routeType]: {
+        ...prev[routeType],
+        path: [...prev[routeType].path, newPoint]
+      }
+    }));
+    
+    toast({
+      title: "Lokacija dodana",
+      description: `Nova točka dodana na ${routeType} pot`,
+    });
+  };
+  
+  // LOCATION INFO DISPLAY WITH DEMOGRAPHICS 📊
+  const showLocationInfo = (index: number, routeType: 'pes' | 'kolo' | 'avto') => {
+    const location = advancedLocations[index];
+    if (!location) return;
+    
+    setSelectedLocationInfo(location);
+    setVoiceGuideState(prev => ({ ...prev, currentIndex: index, currentRoute: routeType }));
+    
+    // AI voice description with demographics
+    const description = `${location.ime}. ${location.demografski_opis || location.opis}. Populacija: ${location.populacija || 'Neznano'}. Glavne znamenitosti: ${location.glavne_znamenitosti?.join(', ') || location.znamenitosti}.`;
+    
+    if (voiceGuideState.isPlaying) {
+      speakText(description);
+    }
+  };
+  
+  // VOICE GUIDE CONTROLS 🎵
+  const playVoiceGuide = (routeType: 'pes' | 'kolo' | 'avto', index: number = 0) => {
+    setVoiceGuideState({
+      isPlaying: true,
+      currentRoute: routeType,
+      currentIndex: index
+    });
+    
+    if (routes[routeType].path.length > 0) {
+      animateRoute(routeType);
+    }
+    
+    toast({
+      title: "AI Vodič aktiviran",
+      description: `Pripovedovanje ${routeType} poti`,
+    });
+  };
+  
+  const pauseVoiceGuide = () => {
+    setVoiceGuideState(prev => ({ ...prev, isPlaying: false }));
+    window.speechSynthesis?.cancel();
+  };
+  
+  const resumeVoiceGuide = () => {
+    setVoiceGuideState(prev => ({ ...prev, isPlaying: true }));
+    if (voiceGuideState.currentRoute) {
+      animateRoute(voiceGuideState.currentRoute);
+    }
+  };
+  
+  // SMOOTH ANIMATED ROUTE FOLLOWING 🎬
+  const animateRoute = (routeType: 'pes' | 'kolo' | 'avto') => {
+    if (!voiceGuideState.isPlaying) return;
+    
+    const path = routes[routeType].path;
+    if (!path || path.length === 0) return;
+    
+    let currentIndex = voiceGuideState.currentIndex;
+    
+    // Create animated marker if it doesn't exist
+    if (!animatedMarker && mapInstance) {
+      const marker = L.marker([path[currentIndex].lat, path[currentIndex].lng], {
+        icon: L.icon({
+          iconUrl: 'data:image/svg+xml;base64,' + btoa(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${routes[routeType].color}">
+              <circle cx="12" cy="12" r="8" stroke="white" stroke-width="2"/>
+            </svg>
+          `),
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
+        })
+      }).addTo(mapInstance);
+      
+      setAnimatedMarker(marker);
+    }
+    
+    const moveMarker = () => {
+      if (!voiceGuideState.isPlaying || currentIndex >= path.length) return;
+      
+      if (animatedMarker) {
+        animatedMarker.setLatLng([path[currentIndex].lat, path[currentIndex].lng]);
+      }
+      
+      // Trigger location info
+      showLocationInfo(currentIndex, routeType);
+      
+      currentIndex++;
+      setVoiceGuideState(prev => ({ ...prev, currentIndex }));
+      
+      if (currentIndex < path.length) {
+        setTimeout(moveMarker, 1500); // 1.5s interval
+      }
+    };
+    
+    moveMarker();
+  };
+  
+  // NAVIGATION TO SPECIFIC LOCATION 🧭
+  const navigateToLocation = (routeType: 'pes' | 'kolo' | 'avto', index: number) => {
+    const path = routes[routeType].path;
+    if (index >= 0 && index < path.length && mapInstance) {
+      const point = path[index];
+      mapInstance.panTo([point.lat, point.lng]);
+      showLocationInfo(index, routeType);
+      
+      toast({
+        title: "Navigacija",
+        description: `Usmerjeno na lokacijo ${index + 1}`,
+      });
+    }
+  };
 
   const { data: attractions } = useQuery<Attraction[]>({
     queryKey: ["/api/attractions"],
@@ -542,6 +761,33 @@ export function InteractiveMap() {
   });
 
   const allLocations = apiLocations || [];
+
+  // Load advanced locations with demographics from JSON
+  useEffect(() => {
+    fetch('/data/bela-krajina-lokacije.json')
+      .then(res => res.json())
+      .then((data: AdvancedLocation[]) => {
+        setAdvancedLocations(data);
+        
+        // Initialize routes with real locations
+        const locationPoints = data.slice(0, 5).map(loc => ({
+          lat: loc.gps.lat,
+          lng: loc.gps.lng
+        }));
+        
+        setRoutes(prev => ({
+          pes: { ...prev.pes, path: locationPoints },
+          kolo: { ...prev.kolo, path: locationPoints.map(p => ({ lat: p.lat + 0.001, lng: p.lng + 0.001 })) },
+          avto: { ...prev.avto, path: locationPoints.map(p => ({ lat: p.lat + 0.002, lng: p.lng + 0.002 })) }
+        }));
+        
+        toast({
+          title: "AI Navigation Ready! 🚀",
+          description: "Revolutionarni sistem naložen z demografskimi podatki",
+        });
+      })
+      .catch(err => console.error('Napaka pri nalaganju lokacij:', err));
+  }, []);
 
   // Filter locations using filterTypes array
   const filteredLocations = allLocations.filter(loc => filterTypes.includes(loc.type));
@@ -1198,6 +1444,32 @@ export function InteractiveMap() {
           )}
           <ScaleControl imperial={false} position="bottomright" />
           
+          {/* 🚀 REVOLUTIONARY MULTI-MODAL POLYLINE ROUTES */}
+          {routes.pes.path.length > 1 && (
+            <Polyline
+              positions={routes.pes.path.map(p => [p.lat, p.lng])}
+              color={routes.pes.color}
+              weight={4}
+              opacity={0.8}
+            />
+          )}
+          {routes.kolo.path.length > 1 && (
+            <Polyline
+              positions={routes.kolo.path.map(p => [p.lat, p.lng])}
+              color={routes.kolo.color}
+              weight={4}
+              opacity={0.8}
+            />
+          )}
+          {routes.avto.path.length > 1 && (
+            <Polyline
+              positions={routes.avto.path.map(p => [p.lat, p.lng])}
+              color={routes.avto.color}
+              weight={4}
+              opacity={0.8}
+            />
+          )}
+          
           {/* Enhanced markers with routing functionality */}
           <MarkerClusterGroup
             chunkedLoading
@@ -1483,6 +1755,178 @@ export function InteractiveMap() {
             })}
           </MarkerClusterGroup>
         </MapContainer>
+        
+        {/* 🚀 REVOLUTIONARY AI-POWERED CONTROL PANEL */}
+        {showControlPanel && (
+          <Card className="absolute top-4 right-4 w-80 bg-white/95 backdrop-blur-sm shadow-xl border-0 z-[1000]">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Navigation className="w-5 h-5 text-primary" />
+                AI Navigation Control
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* Route Selection */}
+              <div>
+                <label className="text-sm font-medium mb-2 block">Izberi pot:</label>
+                <Select value={selectedRoute} onValueChange={(value: 'pes' | 'kolo' | 'avto') => setSelectedRoute(value)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pes">🚶 Peš ({routes.pes.path.length} točk)</SelectItem>
+                    <SelectItem value="kolo">🚲 Kolo ({routes.kolo.path.length} točk)</SelectItem>
+                    <SelectItem value="avto">🚗 Avto ({routes.avto.path.length} točk)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              {/* Voice Guide Controls */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium">AI Glasovni vodič:</label>
+                <div className="flex gap-2">
+                  <Button
+                    onClick={() => playVoiceGuide(selectedRoute, 0)}
+                    disabled={voiceGuideState.isPlaying}
+                    size="sm"
+                    className="flex-1"
+                  >
+                    <Play className="w-4 h-4 mr-1" />
+                    Začni
+                  </Button>
+                  <Button
+                    onClick={pauseVoiceGuide}
+                    disabled={!voiceGuideState.isPlaying}
+                    size="sm"
+                    variant="outline"
+                  >
+                    <Pause className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    onClick={resumeVoiceGuide}
+                    disabled={voiceGuideState.isPlaying}
+                    size="sm"
+                    variant="outline"
+                  >
+                    ▶️
+                  </Button>
+                </div>
+              </div>
+              
+              {/* Route Time Display */}
+              {routes[selectedRoute].path.length > 1 && (
+                <div className="bg-muted/50 rounded-lg p-3">
+                  <div className="text-sm font-medium mb-1">Čas potovanja:</div>
+                  {(() => {
+                    const timeInfo = calculateRouteTime(routes[selectedRoute].path, selectedRoute);
+                    return (
+                      <div className="text-sm">
+                        📍 {timeInfo.totalDistance.toFixed(1)} km<br />
+                        ⏱️ {timeInfo.hours}h {timeInfo.minutes}min
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+              
+              {/* Navigation to Location */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Skok na lokacijo:</label>
+                <div className="flex gap-2">
+                  <Input
+                    type="number"
+                    placeholder="Vnesi indeks"
+                    value={navigateToIndex}
+                    onChange={(e) => setNavigateToIndex(e.target.value)}
+                    className="flex-1"
+                  />
+                  <Button
+                    onClick={() => {
+                      const index = parseInt(navigateToIndex);
+                      if (!isNaN(index)) {
+                        navigateToLocation(selectedRoute, index);
+                        setNavigateToIndex('');
+                      }
+                    }}
+                    size="sm"
+                  >
+                    <SkipForward className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+              
+              {/* Add New Location */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Dodaj lokacijo:</label>
+                <div className="flex gap-1">
+                  <Input
+                    placeholder="Latitude"
+                    value={newLocationLat}
+                    onChange={(e) => setNewLocationLat(e.target.value)}
+                    className="flex-1 text-xs"
+                  />
+                  <Input
+                    placeholder="Longitude"
+                    value={newLocationLng}
+                    onChange={(e) => setNewLocationLng(e.target.value)}
+                    className="flex-1 text-xs"
+                  />
+                </div>
+                <Button
+                  onClick={() => {
+                    const lat = parseFloat(newLocationLat);
+                    const lng = parseFloat(newLocationLng);
+                    if (!isNaN(lat) && !isNaN(lng)) {
+                      addLocationToRoute(selectedRoute, lat, lng);
+                      setNewLocationLat('');
+                      setNewLocationLng('');
+                    }
+                  }}
+                  size="sm"
+                  className="w-full"
+                >
+                  <Plus className="w-4 h-4 mr-1" />
+                  Dodaj
+                </Button>
+              </div>
+              
+              {/* Current Location Info */}
+              {selectedLocationInfo && (
+                <div className="bg-blue-50 rounded-lg p-3">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Info className="w-4 h-4 text-blue-600" />
+                    <span className="text-sm font-medium">Trenutna lokacija:</span>
+                  </div>
+                  <div className="text-sm space-y-1">
+                    <div className="font-medium">{selectedLocationInfo.ime}</div>
+                    <div>👥 Populacija: {selectedLocationInfo.populacija || 'N/A'}</div>
+                    <div>🏛️ {selectedLocationInfo.glavne_znamenitosti?.join(', ') || selectedLocationInfo.znamenitosti}</div>
+                  </div>
+                  <Button
+                    onClick={() => {
+                      if (selectedLocationInfo) {
+                        const description = `${selectedLocationInfo.ime}. ${selectedLocationInfo.demografski_opis || selectedLocationInfo.opis}. Populacija: ${selectedLocationInfo.populacija || 'Neznano'}. Glavne znamenitosti: ${selectedLocationInfo.glavne_znamenitosti?.join(', ') || selectedLocationInfo.znamenitosti}.`;
+                        speakText(description);
+                      }
+                    }}
+                    size="sm"
+                    variant="outline"
+                    className="w-full mt-2"
+                  >
+                    🎤 Predvajaj opis
+                  </Button>
+                </div>
+              )}
+              
+              {/* Voice Guide Status */}
+              {voiceGuideState.isPlaying && (
+                <div className="bg-green-50 rounded-lg p-2 text-sm">
+                  🎤 AI vodič aktiven - {selectedRoute} pot (korak {voiceGuideState.currentIndex + 1})
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
       </div>
       
       {/* Location Count */}

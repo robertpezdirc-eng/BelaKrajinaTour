@@ -1,0 +1,162 @@
+import React, { useState, useEffect } from "react";
+import L from "leaflet";
+
+// ---------------------------
+// 1. Lokacije Bele krajine
+const lokacije = [
+  {
+    ime: "Metliški grad",
+    tip: "grad",
+    opis: "Zgodovinski grad v Metliki",
+    gps: { lat: 45.6465, lng: 15.2871 },
+    naslov: "Grad, 8330 Metlika",
+    telefon: "+38640123456",
+    prebivalci: 7000,
+    zgodovinskeOsebe: ["Ivan Novak"],
+    zanimivosti: ["Razgledna točka", "Muzej"]
+  },
+  {
+    ime: "Krajinski park Kolpa",
+    tip: "narava",
+    opis: "Park ob reki Kolpi z bogato floro in favno",
+    gps: { lat: 45.6200, lng: 15.3500 },
+    naslov: "Kolpa Park, Bela krajina",
+    telefon: "+38640123457",
+    prebivalci: null,
+    zgodovinskeOsebe: [],
+    zanimivosti: ["Pohodniške poti", "Opazovalnica ptic"]
+  },
+  // Dodaj vseh 18 lokacij podobno
+];
+
+// ---------------------------
+// 2. Kategorije
+const kategorije = ["narava", "kultura", "avantura", "kulinarika", "prenočišča"];
+
+// ---------------------------
+// 3. Helper funkcije
+const izracunRazdalje = (trenutna: any, gps: any) => {
+  // Haversine formula za razdaljo v km
+  const R = 6371;
+  const dLat = (gps.lat - trenutna.lat) * Math.PI / 180;
+  const dLon = (gps.lng - trenutna.lng) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(trenutna.lat*Math.PI/180) * Math.cos(gps.lat*Math.PI/180) * Math.sin(dLon/2)**2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  return (R * c).toFixed(2);
+};
+
+const izracunCasPotovanja = (gps: any, trenutna: any) => {
+  const razdalja = parseFloat(izracunRazdalje(trenutna, gps));
+  return {
+    hoja: Math.round(razdalja / 5 * 60), // 5 km/h
+    kolo: Math.round(razdalja / 15 * 60), // 15 km/h
+    avto: Math.round(razdalja / 50 * 60) // 50 km/h
+  };
+};
+
+// ---------------------------
+// 4. Glasovni AI vodič
+const govor = (text: string) => {
+  const synth = window.speechSynthesis;
+  const utter = new SpeechSynthesisUtterance(text);
+  synth.speak(utter);
+};
+
+// ---------------------------
+// 5. React komponenta
+export default function TuristicniVodic() {
+  const [iskanje, setIskanje] = useState("");
+  const [izbranaKategorija, setIzbranaKategorija] = useState("");
+  const [rezultati, setRezultati] = useState(lokacije);
+  const [trenutnaPozicija, setTrenutnaPozicija] = useState<any>(null);
+  const [map, setMap] = useState<any>(null);
+
+  useEffect(() => {
+    // Inicializacija Leaflet zemljevida
+    const m = L.map("map").setView([45.65, 15.3], 12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(m);
+    setMap(m);
+
+    // Pridobi GPS pozicijo uporabnika
+    navigator.geolocation.getCurrentPosition(pos => {
+      setTrenutnaPozicija({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      L.marker([pos.coords.latitude, pos.coords.longitude]).addTo(m).bindPopup("Trenutna lokacija").openPopup();
+    });
+  }, []);
+
+  useEffect(() => {
+    let filtri = lokacije;
+    if (iskanje) filtri = filtri.filter(l => l.ime.toLowerCase().includes(iskanje.toLowerCase()) || l.opis.toLowerCase().includes(iskanje.toLowerCase()));
+    if (izbranaKategorija) filtri = filtri.filter(l => l.tip === izbranaKategorija);
+    setRezultati(filtri);
+  }, [iskanje, izbranaKategorija]);
+
+  // ---------------------------
+  // 6. Glasovni ukazi
+  const prepoznavanjeGovora = () => {
+    const recognition: any = new (window as any).webkitSpeechRecognition();
+    recognition.lang = "sl-SI";
+    recognition.onresult = (event: any) => {
+      const text = event.results[0][0].transcript.toLowerCase();
+      obdelajUkaz(text);
+    };
+    recognition.start();
+  };
+
+  const obdelajUkaz = (text: string) => {
+    if (text.includes("pot do") || text.includes("navigiraj do")) {
+      const imeLokacije = text.split("do ")[1];
+      const lok = lokacije.find(l => l.ime.toLowerCase().includes(imeLokacije.toLowerCase()));
+      if (lok && trenutnaPozicija) navigirajDo(lok);
+      else govor("Opravičujem se, te lokacije ne najdem ali GPS ni aktiven.");
+    } else if (text.includes("tiho") || text.includes("pavza")) {
+      govor("Pavza aktivirana.");
+      window.speechSynthesis.cancel();
+    } else if (text.includes("nadaljuj") || text.includes("začni")) {
+      govor("Nadaljujem z razlago.");
+    } else {
+      govor("Ukaz ni prepoznan.");
+    }
+  };
+
+  // ---------------------------
+  // 7. Navigacija in polyline
+  const navigirajDo = (lok: any) => {
+    const cas = izracunCasPotovanja(lok.gps, trenutnaPozicija);
+    govor(`Pot do ${lok.ime}: ${izracunRazdalje(trenutnaPozicija, lok.gps)} km. Hoja: ${cas.hoja} min, kolo: ${cas.kolo} min, avto: ${cas.avto} min.`);
+
+    if (map) {
+      L.polyline([[trenutnaPozicija.lat, trenutnaPozicija.lng], [lok.gps.lat, lok.gps.lng]], { color: "blue", weight: 4 }).addTo(map);
+      L.marker([lok.gps.lat, lok.gps.lng]).addTo(map).bindPopup(`${lok.ime} - ${lok.opis}`).openPopup();
+    }
+  };
+
+  // ---------------------------
+  // 8. Render UI
+  return (
+    <div>
+      <input placeholder="Išči po imenu, opisu ali kraju..." value={iskanje} onChange={(e) => setIskanje(e.target.value)} />
+      <button onClick={prepoznavanjeGovora}>🎤 Glasovni ukaz</button>
+      <div>
+        {kategorije.map(k => (
+          <button key={k} onClick={() => setIzbranaKategorija(k)}>
+            {k.toUpperCase()}
+          </button>
+        ))}
+      </div>
+      <ul>
+        {rezultati.map(lok => (
+          <li key={lok.ime}>
+            <b>{lok.ime}</b> ({lok.tip}) - {lok.opis} <br />
+            Naslov: {lok.naslov} <br />
+            Telefon: {lok.telefon} <br />
+            {lok.prebivalci && <>Prebivalci: {lok.prebivalci} <br /></>}
+            {lok.zgodovinskeOsebe && lok.zgodovinskeOsebe.length > 0 && <>Zgodovinske osebe: {lok.zgodovinskeOsebe.join(", ")} <br /></>}
+            {lok.zanimivosti && lok.zanimivosti.length > 0 && <>Zanimivosti: {lok.zanimivosti.join(", ")} <br /></>}
+          </li>
+        ))}
+      </ul>
+      <div id="map" style={{ height: "500px", marginTop: "20px" }}></div>
+    </div>
+  );
+}

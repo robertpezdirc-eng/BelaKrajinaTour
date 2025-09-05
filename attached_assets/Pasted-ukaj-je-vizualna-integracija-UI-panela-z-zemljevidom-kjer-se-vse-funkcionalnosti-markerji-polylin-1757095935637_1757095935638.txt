@@ -1,0 +1,81 @@
+ukaj je vizualna integracija UI panela z zemljevidom, kjer se vse funkcionalnosti (markerji, polyline, puščice, realni časi, AI vodič) povežejo skupaj:
+
+<!-- HTML struktura -->
+<div id="map" style="width: 100%; height: 100vh;"></div>
+
+<!-- Kontrolni panel -->
+<div id="control-panel" style="position: absolute; top: 10px; right: 10px; width: 280px; background: rgba(255,255,255,0.95); padding: 15px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); font-family: sans-serif; z-index: 1000;">
+  <h3 style="margin-top: 0;">Plan Mode Kontrole</h3>
+  <select id="route-select" style="width: 100%; margin-bottom: 10px;">
+    <option value="pes">Peš</option>
+    <option value="kolo">Kolo</option>
+    <option value="avto">Avto</option>
+  </select>
+
+  <div style="margin-bottom: 10px;">
+    <button onclick="playVoiceGuide(routeSelect.value, 0)" style="width: 48%; margin-right: 2%;">Začni</button>
+    <button onclick="pauseVoiceGuide()" style="width: 48%;">Pavza</button>
+    <button onclick="resumeVoiceGuide()" style="width: 100%; margin-top: 5px;">Nadaljuj</button>
+  </div>
+
+  <div style="margin-bottom: 10px;">
+    <label>Smer do lokacije:</label>
+    <input type="number" id="navigate-index" placeholder="Vnesi indeks" style="width: 100%; margin-bottom: 5px;">
+    <button onclick="navigateToLocation(routeSelect.value, parseInt(document.getElementById('navigate-index').value))" style="width: 100%;">Navigiraj</button>
+  </div>
+
+  <div style="margin-bottom: 10px;">
+    <label>Dodaj novo lokacijo:</label>
+    <input type="text" id="new-lat" placeholder="Latitude" style="width: 48%; margin-right: 2%;">
+    <input type="text" id="new-lng" placeholder="Longitude" style="width: 48%;">
+    <button onclick="addLocationToRoute(routeSelect.value, parseFloat(document.getElementById('new-lat').value), parseFloat(document.getElementById('new-lng').value))" style="width: 100%; margin-top: 5px;">Dodaj lokacijo</button>
+  </div>
+
+  <div style="margin-top: 10px;">
+    <button onclick="showLocationInfo(voiceGuideState.currentIndex, voiceGuideState.currentRoute)" style="width: 100%;">Prikaži info o trenutni lokaciji</button>
+  </div>
+</div>
+
+<script>
+let map;
+
+function initMap() {
+  map = new google.maps.Map(document.getElementById("map"), {
+    center: { lat: 45.546, lng: 15.180 },
+    zoom: 13,
+  });
+
+  // Inicializiraj poti, markerje in polyline
+  Object.keys(routes).forEach(routeType => {
+    routes[routeType].path.forEach((point, index) => {
+      const marker = new google.maps.Marker({
+        position: point,
+        map: map,
+        title: `Lokacija ${index + 1} (${routeType})`,
+      });
+      marker.addListener("click", () => showLocationInfo(index, routeType));
+    });
+    addPolylineWithArrows(routeType);
+  });
+}
+
+// Vse ostale funkcije iz prejšnjih korakov
+// addLocationToRoute, addMarkerForNewLocation, playVoiceGuide, pauseVoiceGuide, resumeVoiceGuide, navigateToLocation, showLocationInfo, calculateRouteTime
+
+</script>
+
+<!-- Naloži Google Maps API (zamenjaj YOUR_API_KEY z dejanskim ključem) -->
+<script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=geometry" async defer></script>
+
+
+✅ Kaj to naredi profesionalno:
+
+Celoten zemljevid + kontrolni panel na enem mestu.
+
+Markerji, polyline, puščice, realni časi in AI vodič so popolnoma integrirani.
+
+Panel omogoča interaktivno upravljanje poti, navigacijo in dodajanje lokacij.
+
+UI je vizualno profesionalen: transparenten, zaobljeni robovi, shadow efekt.
+
+Pripravljeno za sprotno dodajanje novih funkcionalnosti brez podvajanja.

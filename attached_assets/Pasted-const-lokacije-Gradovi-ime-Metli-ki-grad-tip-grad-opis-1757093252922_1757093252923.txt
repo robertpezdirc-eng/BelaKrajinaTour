@@ -1,0 +1,158 @@
+const lokacije = [
+  // --- Gradovi ---
+  {
+    ime: "Metliški grad",
+    tip: "grad",
+    opis: "Zgodovinski grad v Metliki",
+    gps: { lat: 45.6465, lng: 15.2871 },
+    naslov: "Grad, 8330 Metlika",
+    telefon: "+38640123456",
+    prebivalci: 7000,
+    zgodovinskeOsebe: ["Ivan Novak"],
+    zanimivosti: ["Razgledna točka", "Muzej"]
+  },
+  {
+    ime: "Žužemberški grad",
+    tip: "grad",
+    opis: "Stari grad nad reko Krko",
+    gps: { lat: 45.7790, lng: 15.1387 },
+    naslov: "Grad, 8330 Žužemberk",
+    telefon: "+38640123457"
+  },
+  {
+    ime: "Grad Kostel",
+    tip: "grad",
+    opis: "Srednjeveški grad ob Kolpi",
+    gps: { lat: 45.5205, lng: 14.9021 },
+    naslov: "Grad, 1336 Kostel",
+    telefon: "+38640123458"
+  },
+  {
+    ime: "Grad Črnomelj",
+    tip: "grad",
+    opis: "Zgodovinski grad v Črnomlju",
+    gps: { lat: 45.6450, lng: 15.2072 },
+    naslov: "Grad, 8330 Črnomelj",
+    telefon: "+38640123459"
+  },
+
+  // --- Kampi ---
+  {
+    ime: "Kamp Podzemelj",
+    tip: "kamp",
+    opis: "Kamp ob reki Kolpi",
+    gps: { lat: 45.6215, lng: 15.3692 },
+    naslov: "Podzemelj 1, 8343 Podzemelj",
+    telefon: "+38640123460"
+  },
+  {
+    ime: "Kamp Lahinja",
+    tip: "kamp",
+    opis: "Miren kamp ob reki Lahinji",
+    gps: { lat: 45.6200, lng: 15.2300 },
+    naslov: "Lahinja 10, 8330 Črnomelj",
+    telefon: "+38640123461"
+  },
+  {
+    ime: "Kamp Adlešiči",
+    tip: "kamp",
+    opis: "Kamp ob Kolpi, idealen za družine",
+    gps: { lat: 45.6520, lng: 15.3680 },
+    naslov: "Adlešiči 5, 8341 Adlešiči",
+    telefon: "+38640123462"
+  },
+  {
+    ime: "Kamp Vinica",
+    tip: "kamp",
+    opis: "Manjši kamp v Vinici",
+    gps: { lat: 45.5860, lng: 15.3010 },
+    naslov: "Vinica 2, 8344 Vinica",
+    telefon: "+38640123463"
+  },
+
+  // --- Restavracije ---
+  {
+    ime: "Restavracija Pri Matetu",
+    tip: "kulinarika",
+    opis: "Tradicionalna bela krajinska hrana",
+    gps: { lat: 45.6460, lng: 15.2880 },
+    naslov: "Metlika 12, 8330 Metlika",
+    telefon: "+38640123464"
+  },
+  {
+    ime: "Okrepčevalnica Kolpa",
+    tip: "kulinarika",
+    opis: "Hitri prigrizki ob reki Kolpi",
+    gps: { lat: 45.6205, lng: 15.3505 },
+    naslov: "Kolpa 1, 8341 Adlešiči",
+    telefon: "+38640123465"
+  },
+  {
+    ime: "Pivnica Metlika",
+    tip: "kulinarika",
+    opis: "Lokalna pivnica z domačimi specialitetami",
+    gps: { lat: 45.6462, lng: 15.2875 },
+    naslov: "Metlika 8, 8330 Metlika",
+    telefon: "+38640123466"
+  },
+
+  // --- Parki ---
+  {
+    ime: "Krajinski park Lahinja",
+    tip: "narava",
+    opis: "Park z bogato floro in favno",
+    gps: { lat: 45.6210, lng: 15.2310 },
+    naslov: "Lahinja, 8330 Črnomelj",
+    telefon: "+38640123467"
+  },
+  {
+    ime: "Krajinski park Kolpa",
+    tip: "narava",
+    opis: "Park ob reki Kolpi, primeren za pohode",
+    gps: { lat: 45.6200, lng: 15.3500 },
+    naslov: "Kolpa, 8341 Adlešiči",
+    telefon: "+38640123468"
+  },
+  {
+    ime: "Divji potok",
+    tip: "narava",
+    opis: "Naravni rezervat z rečnimi poti",
+    gps: { lat: 45.6400, lng: 15.2500 },
+    naslov: "Divji potok, 8330 Črnomelj",
+    telefon: "+38640123469"
+  },
+
+  // --- Naslovi ---
+  {
+    ime: "Griblje 25D",
+    tip: "naslov",
+    opis: "Stanovanjska hiša v Gribljah",
+    gps: { lat: 45.6455, lng: 15.3000 },
+    naslov: "Griblje 25D, 8330 Črnomelj",
+    telefon: "+38640123470"
+  },
+  {
+    ime: "Črnomelj center",
+    tip: "naslov",
+    opis: "Center mesta Črnomelj",
+    gps: { lat: 45.6450, lng: 15.2070 },
+    naslov: "Črnomelj center, 8330 Črnomelj",
+    telefon: "+38640123471"
+  },
+  {
+    ime: "Metlika center",
+    tip: "naslov",
+    opis: "Glavni trg Metlike",
+    gps: { lat: 45.6465, lng: 15.2870 },
+    naslov: "Metlika center, 8330 Metlika",
+    telefon: "+38640123472"
+  },
+  {
+    ime: "Vinica center",
+    tip: "naslov",
+    opis: "Center Vinice",
+    gps: { lat: 45.5865, lng: 15.3015 },
+    naslov: "Vinica center, 8344 Vinica",
+    telefon: "+38640123473"
+  }
+];

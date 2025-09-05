@@ -1,0 +1,39 @@
+<!-- Panel za upravljanje poti in AI vodiča -->
+<div id="control-panel" style="position: absolute; top: 10px; right: 10px; width: 280px; background: rgba(255,255,255,0.95); padding: 15px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); font-family: sans-serif; z-index: 1000;">
+  <h3 style="margin-top: 0;">Plan Mode Kontrole</h3>
+
+  <!-- Izbira poti -->
+  <label>Poti:</label>
+  <select id="route-select" style="width: 100%; margin-bottom: 10px;">
+    <option value="pes">Peš</option>
+    <option value="kolo">Kolo</option>
+    <option value="avto">Avto</option>
+  </select>
+
+  <!-- Glasovni ukazi -->
+  <div style="margin-bottom: 10px;">
+    <button onclick="playVoiceGuide(routeSelect.value, 0)" style="width: 48%; margin-right: 2%;">Začni</button>
+    <button onclick="pauseVoiceGuide()" style="width: 48%;">Pavza</button>
+    <button onclick="resumeVoiceGuide()" style="width: 100%; margin-top: 5px;">Nadaljuj</button>
+  </div>
+
+  <!-- Navigacija -->
+  <div style="margin-bottom: 10px;">
+    <label>Smer do lokacije:</label>
+    <input type="number" id="navigate-index" placeholder="Vnesi indeks" style="width: 100%; margin-bottom: 5px;">
+    <button onclick="navigateToLocation(routeSelect.value, parseInt(document.getElementById('navigate-index').value))" style="width: 100%;">Navigiraj</button>
+  </div>
+
+  <!-- Dodajanje lokacije -->
+  <div style="margin-bottom: 10px;">
+    <label>Dodaj novo lokacijo:</label>
+    <input type="text" id="new-lat" placeholder="Latitude" style="width: 48%; margin-right: 2%;">
+    <input type="text" id="new-lng" placeholder="Longitude" style="width: 48%;">
+    <button onclick="addLocationToRoute(routeSelect.value, parseFloat(document.getElementById('new-lat').value), parseFloat(document.getElementById('new-lng').value))" style="width: 100%; margin-top: 5px;">Dodaj lokacijo</button>
+  </div>
+
+  <!-- Informacije o lokaciji -->
+  <div style="margin-top: 10px;">
+    <button onclick="showLocationInfo(voiceGuideState.currentIndex, voiceGuideState.currentRoute)" style="width: 100%;">Prikaži info o trenutni lokaciji</button>
+  </div>
+</div>
