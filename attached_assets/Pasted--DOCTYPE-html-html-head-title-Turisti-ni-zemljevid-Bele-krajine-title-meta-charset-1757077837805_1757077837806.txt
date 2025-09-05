@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Turistični zemljevid Bele krajine</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  
+  <!-- Leaflet Routing Machine -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
+  <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.min.js"></script>
+
+  <style>
+    #map { height: 500px; margin-top:10px; }
+    #results li { cursor: pointer; padding: 5px; }
+    #results li:hover { background-color: #eee; }
+  </style>
+</head>
+<body>
+
+<h2>Poišči kaj vas zanima</h2>
+<input type="text" id="searchInput" placeholder="Vpiši kamp, restavracija, apartma ali hišno številko">
+<button id="searchBtn">Poišči</button>
+<select id="transportMode">
+  <option value="walk">Hoja / pes</option>
+  <option value="bike">Kolo</option>
+  <option value="car">Avto</option>
+</select>
+<button id="locateBtn">Pokaži mojo lokacijo</button>
+
+<ul id="results"></ul>
+<div id="map"></div>
+
+<script>
+
+// === Baza lokacij ===
+const locations = [
+  { name: 'Metliški grad', type: 'grad', lat: 45.5611, lon: 15.2286 },
+  { name: 'Kamp Bela Krajina', type: 'kamp', lat: 45.5835, lon: 15.1500, address: 'Kolpa 12' },
+  { name: 'Restavracija Bela', type: 'restavracija', lat: 45.5900, lon: 15.1400, address: 'Trg 5' },
+  { name: 'Apartma Kolpa', type: 'apartma', lat: 45.5750, lon: 15.1300, address: 'Ulica 8' }
+];
+
+// === Ustvari zemljevid ===
+const map = L.map('map').setView([45.5830, 15.1330], 11);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+// === Markerji in uporabnikova lokacija ===
+let userLat, userLon, userMarker, routingControl;
+let markers = [];
+
+// === Ikone ===
+const humanIcon = L.icon({ iconUrl: 'human.png', iconSize: [32,32] });
+const bikeIcon = L.icon({ iconUrl: 'bike.png', iconSize: [32,32] });
+const carIcon = L.icon({ iconUrl: 'car.png', iconSize: [32,32] });
+
+// === Funkcije ===
+function calculateDistance(lat1, lon1, lat2, lon2){
+  return L.latLng(lat1, lon1).distanceTo(L.latLng(lat2, lon2));
+}
+
+function estimateTime(distanceMeters, mode = "walk"){
+  let speed = mode === "walk" ? 1.4 : mode === "bike" ? 5.5 : 13.9; // m/s
+  return (distanceMeters / speed / 60).toFixed(0); // minute
+}
+
+function searchLocation(query){
+  query = query.toLowerCase();
+  return locations.filter(loc => 
+    loc.type.toLowerCase().includes(query) ||
+    (loc.address && loc.address.toLowerCase().includes(query))
+  );
+}
+
+// === Prikaz trenutne lokacije glede na način prevoza ===
+function showUserLocation(mode = "walk"){
+  if(!("geolocation" in navigator)){
+    alert("Vaša naprava ne podpira geolokacije.");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(pos => {
+    userLat = pos.coords.latitude;
+    userLon = pos.coords.longitude;
+
+    let icon = humanIcon;
+    if(mode === "walk") icon = humanIcon;
+    else if(mode === "bike") icon = bikeIcon;
+    else if(mode === "car") icon = carIcon;
+
+    if(userMarker) map.removeLayer(userMarker);
+
+    userMarker = L.marker([userLat, userLon], {icon: icon}).addTo(map);
+    userMarker.bindPopup("Tukaj se nahajate (" + mode + ")").openPopup();
+
+    map.flyTo([userLat, userLon], 13, {animate:true, duration:1.5});
+  }, err => console.error(err));
+}
+
+// === Začetek navigacije ===
+function startRoute(target){
+  if(!userLat || !userLon) {
+    alert("Najprej omogočite geolokacijo.");
+    return;
+  }
+
+  if(routingControl) map.removeControl(routingControl);
+
+  routingControl = L.Routing.control({
+    waypoints: [
+      L.latLng(userLat, userLon),
+      L.latLng(target.lat, target.lon)
+    ],
+    lineOptions: {
+      styles: [{color: 'blue', opacity: 0.6, weight: 5}]
+    },
+    router: L.Routing.osrmv1({serviceUrl: `https://router.project-osrm.org/route/v1`}),
+    fitSelectedRoutes: true,
+    createMarker: function() { return null; }
+  }).addTo(map);
+
+  routingControl.on('routesfound', function(e){
+    const route = e.routes[0];
+    const distance = route.summary.totalDistance; // metri
+    const time = route.summary.totalTime; // sekunde
+    alert(`Razdalja: ${distance.toFixed(0)} m\nOcenjeni čas: ${Math.round(time/60)} min`);
+  });
+}
+
+// === Gumbi ===
+document.getElementById('locateBtn').addEventListener('click', () => {
+  const mode = document.getElementById('transportMode').value;
+  showUserLocation(mode);
+});
+
+document.getElementById('searchBtn').addEventListener('click', () => {
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  const resultsContainer = document.getElementById('results');
+  resultsContainer.innerHTML = '';
+
+  const results = searchLocation(query);
+  if(results.length === 0){
+    resultsContainer.innerHTML = '<li>Ni rezultatov</li>';
+    return;
+  }
+
+  results.forEach(loc => {
+    const li = document.createElement('li');
+    li.textContent = loc.name;
+    li.addEventListener('click', () => {
+      if(confirm(`Želite začeti pot do ${loc.name}?`)) {
+        startRoute(loc);
+      }
+    });
+    resultsContainer.appendChild(li);
+  });
+});
+
+</script>
+</body>
+</html>
