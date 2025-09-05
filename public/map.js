@@ -1,10 +1,10 @@
 // Center zemljevida na Belo krajino
 var map = L.map('map').setView([45.5830, 15.1330], 11);
 
-// Wikimedia Maps – najbolj zanesljiv na Replit Free
-L.tileLayer('https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}.png', {
-    attribution: 'Wikimedia Maps &copy; OpenStreetMap contributors',
-    maxZoom: 18
+// OpenStreetMap
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19
 }).addTo(map);
 
 // Točne lokacije Bele krajine - z CDN ikonami in slikami kot backup
