@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, MapPin, Utensils, Tent, TreePine, Mountain } from "lucide-react";
@@ -20,18 +23,81 @@ interface RealLocation {
   description_de?: string;
 }
 
-declare global {
-  interface Window {
-    L: any;
+// Ikone za različne tipe lokacij
+const icons = {
+  kamp: L.icon({ 
+    iconUrl: 'https://cdn-icons-png.flaticon.com/512/616/616408.png', 
+    iconSize: [32, 32], 
+    iconAnchor: [16, 32] 
+  }),
+  restavracija: L.icon({ 
+    iconUrl: 'https://cdn-icons-png.flaticon.com/512/685/685352.png', 
+    iconSize: [32, 32], 
+    iconAnchor: [16, 32] 
+  }),
+  aktivnost: L.icon({ 
+    iconUrl: 'https://cdn-icons-png.flaticon.com/512/1046/1046784.png', 
+    iconSize: [32, 32], 
+    iconAnchor: [16, 32] 
+  }),
+  narava: L.icon({ 
+    iconUrl: 'https://cdn-icons-png.flaticon.com/512/684/684908.png', 
+    iconSize: [32, 32], 
+    iconAnchor: [16, 32] 
+  })
+};
+
+// Dodaj manjkajoče lokacije iz HTML primera
+const additionalLocations = [
+  { 
+    name: "Glamping Kolpa Resort", 
+    type: "kamp" as const, 
+    lat: 45.5800, 
+    lng: 15.3080, 
+    description_sl: "Glamping ob Kolpi v Krasincih",
+    description_en: "Glamping by Kolpa River in Krasinec",
+    description_de: "Glamping am Kolpa-Fluss in Krasinec"
+  },
+  { 
+    name: "Eko vasica Rinčica", 
+    type: "kamp" as const, 
+    lat: 45.5800, 
+    lng: 15.3080, 
+    description_sl: "Eko vasica v Rinčici",
+    description_en: "Eco village in Rinčica",
+    description_de: "Öko-Dorf in Rinčica"
+  },
+  { 
+    name: "Lahinja Landscape Park", 
+    type: "narava" as const, 
+    lat: 45.5742, 
+    lng: 15.2706, 
+    description_sl: "Krajinski park Lahinja",
+    description_en: "Lahinja Landscape Park",
+    description_de: "Landschaftspark Lahinja"
+  },
+  { 
+    name: "Divji Potok", 
+    type: "narava" as const, 
+    lat: 45.5900, 
+    lng: 15.3500, 
+    description_sl: "Naravna znamenitost Divji Potok",
+    description_en: "Natural attraction Divji Potok",
+    description_de: "Naturattraktion Divji Potok"
+  },
+  { 
+    name: "Adrenalinski park Podzemelj", 
+    type: "aktivnost" as const, 
+    lat: 45.6142, 
+    lng: 15.3036, 
+    description_sl: "Adrenalinski park s črtalnami",
+    description_en: "Adventure park with zip lines",
+    description_de: "Abenteuerpark mit Seilrutschen"
   }
-}
+];
 
 export function InteractiveMap() {
-  const mapRef = useRef<HTMLDivElement>(null);
-  const mapInstanceRef = useRef<any>(null);
-  const markersRef = useRef<any[]>([]);
   const { t, language } = useLanguage();
-  
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
   const [realLocations, setRealLocations] = useState<RealLocation[]>([]);
@@ -45,448 +111,182 @@ export function InteractiveMap() {
   });
 
   // Load real locations data
-  useEffect(() => {
-    const loadRealLocations = async () => {
-      try {
-        const response = await fetch('/api/locations');
-        const locations = await response.json();
-        setRealLocations(locations);
-      } catch (error) {
-        console.error('Failed to load real locations:', error);
-      }
-    };
-    loadRealLocations();
-  }, []);
+  const { data: apiLocations } = useQuery<RealLocation[]>({
+    queryKey: ["/api/locations"],
+    select: (data) => [...data, ...additionalLocations]
+  });
 
-  useEffect(() => {
-    // Load Leaflet CSS and JS
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-    document.head.appendChild(link);
+  const allLocations = apiLocations || [];
 
-    const script = document.createElement("script");
-    script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-    script.onload = () => {
-      initializeMap();
-    };
-    document.head.appendChild(script);
-
-    return () => {
-      if (mapInstanceRef.current) {
-        mapInstanceRef.current.remove();
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    if (mapInstanceRef.current && (attractions || pois || realLocations.length > 0)) {
-      updateMarkers();
-    }
-  }, [attractions, pois, realLocations, language, activeFilter]);
-
-  const initializeMap = () => {
-    if (!mapRef.current || !window.L || mapInstanceRef.current) return;
-
-    try {
-      // Clear container
-      if (mapRef.current) {
-        mapRef.current.innerHTML = '';
-      }
-
-      mapInstanceRef.current = window.L.map(mapRef.current).setView([45.60, 15.28], 12);
-
-      window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "© OpenStreetMap contributors",
-      }).addTo(mapInstanceRef.current);
-
-      if (attractions || realLocations.length > 0) {
-        updateMarkers();
-      }
-    } catch (error) {
-      console.error('Map initialization error:', error);
-    }
-  };
-
-  const updateMarkers = () => {
-    if (!mapInstanceRef.current || !window.L) return;
-
-    // Clear existing markers
-    markersRef.current.forEach(marker => {
-      mapInstanceRef.current.removeLayer(marker);
-    });
-    markersRef.current = [];
-
-    // Filter and add attraction markers
-    attractions?.forEach((attraction) => {
-      // Apply filter
-      if (activeFilter !== "all") {
-        if (activeFilter === "camp" && attraction.category !== "nature") return;
-        if (activeFilter === "restaurant" && attraction.category !== "culture") return;
-        if (activeFilter === "activity" && attraction.category !== "adventure") return;
-      }
-
-      const marker = window.L.marker([attraction.latitude, attraction.longitude])
-        .addTo(mapInstanceRef.current);
-
-      const name = language === "sl" ? attraction.name_sl : 
-                  language === "de" ? attraction.name_de : attraction.name_en;
-      const description = language === "sl" ? attraction.description_sl : 
-                         language === "de" ? attraction.description_de : attraction.description_en;
-      
-      marker.bindPopup(`
-        <div style="max-width: 200px;">
-          <strong>${name}</strong><br>
-          <p style="margin: 8px 0; font-size: 14px;">${description}</p>
-          <span style="
-            display: inline-block;
-            padding: 2px 8px;
-            background: hsl(140, 40%, 35%);
-            color: white;
-            border-radius: 12px;
-            font-size: 12px;
-            text-transform: capitalize;
-          ">${attraction.category}</span>
-        </div>
-      `);
-
-      // Store marker with metadata for search
-      marker._metadata = {
-        name_sl: attraction.name_sl,
-        name_en: attraction.name_en,
-        name_de: attraction.name_de,
-        category: attraction.category,
-        type: 'attraction'
-      };
-
-      markersRef.current.push(marker);
-    });
-
-    // Add POI markers with different icons
-    if (pois && Array.isArray(pois)) {
-      pois.forEach((poi: any) => {
-      // Apply filter
-      if (activeFilter !== "all") {
-        if (activeFilter === "camp" && !["camping", "rv_stop"].includes(poi.type)) return;
-        if (activeFilter === "restaurant" && poi.type !== "restaurant") return;
-        if (activeFilter === "activity" && !["wc", "parking", "gas_station"].includes(poi.type)) return;
-      }
-
-      const iconMap: any = {
-        wc: "🚻",
-        parking: "🅿️", 
-        gas_station: "⛽",
-        rv_stop: "🚐"
-      };
-
-      const iconHtml = iconMap[poi.type] || "📍";
-      const customIcon = window.L.divIcon({
-        html: `<div style="font-size: 20px;">${iconHtml}</div>`,
-        className: 'custom-marker',
-        iconSize: [30, 30],
-        iconAnchor: [15, 15]
-      });
-
-      const marker = window.L.marker([poi.latitude, poi.longitude], { icon: customIcon })
-        .addTo(mapInstanceRef.current);
-
-      const name = language === "sl" ? poi.name_sl : 
-                  language === "de" ? poi.name_de : poi.name_en;
-      const description = language === "sl" ? poi.description_sl : 
-                         language === "de" ? poi.description_de : poi.description_en;
-      
-      let realTimeInfo = "";
-      if (poi.real_time_data) {
-        if (poi.type === "parking" && poi.real_time_data.available_spaces) {
-          realTimeInfo = `<br><small style="color: green;">🚗 ${poi.real_time_data.available_spaces}/${poi.real_time_data.total_spaces} ${t("prostih", "available", "verfügbar")}</small>`;
-        } else if (poi.type === "wc" && poi.real_time_data.occupancy) {
-          realTimeInfo = `<br><small style="color: green;">✅ ${t("Na voljo", "Available", "Verfügbar")}</small>`;
-        }
-      }
-
-      marker.bindPopup(`
-        <div style="max-width: 200px;">
-          <strong>${iconHtml} ${name}</strong><br>
-          ${description ? `<p style="margin: 8px 0; font-size: 14px;">${description}</p>` : ''}
-          ${realTimeInfo}
-          <br><span style="
-            display: inline-block;
-            padding: 2px 8px;
-            background: hsl(200, 35%, 45%);
-            color: white;
-            border-radius: 12px;
-            font-size: 12px;
-            text-transform: capitalize;
-          ">${poi.type.replace('_', ' ')}</span>
-        </div>
-      `);
-
-      // Store marker with metadata for search
-      marker._metadata = {
-        name_sl: poi.name_sl,
-        name_en: poi.name_en,
-        name_de: poi.name_de,
-        type: poi.type
-      };
-
-      markersRef.current.push(marker);
-      });
-    }
-
-    // Add real locations with colored markers
-    realLocations.forEach((location) => {
-      // Apply filter
-      if (activeFilter !== "all") {
-        if (activeFilter === "kampi" && location.type !== "kamp") return;
-        if (activeFilter === "restavracije" && location.type !== "restavracija") return;
-        if (activeFilter === "aktivnosti" && location.type !== "aktivnost") return;
-        if (activeFilter === "narava" && location.type !== "narava") return;
-      }
-
-      // Define marker icons by type with real representative icons
-      const markerIcons = {
-        kamp: '⛺', // tent icon for camps
-        restavracija: '🍽️', // plate and utensils for restaurants 
-        aktivnost: '🚣', // kayak/water sports for activities
-        narava: '🏔️' // mountain for nature/attractions
-      };
-
-      const markerColors = {
-        kamp: '#22c55e', // green
-        restavracija: '#ef4444', // red
-        aktivnost: '#3b82f6', // blue
-        narava: '#f97316' // orange
-      };
-
-      const markerIcon = markerIcons[location.type];
-      const markerColor = markerColors[location.type];
-      
-      // Create icon marker
-      const customIcon = window.L.divIcon({
-        html: `<div style="
-          font-size: 24px;
-          text-align: center;
-          line-height: 30px;
-          width: 30px;
-          height: 30px;
-          background: white;
-          border: 3px solid ${markerColor};
-          border-radius: 50%;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-        ">${markerIcon}</div>`,
-        className: 'custom-icon-marker',
-        iconSize: [30, 30],
-        iconAnchor: [15, 15]
-      });
-
-      const marker = window.L.marker([location.lat, location.lng], { icon: customIcon })
-        .addTo(mapInstanceRef.current);
-
-      // Create popup content
-      const typeTranslations = {
-        kamp: { sl: "kamp", en: "camp", de: "Camp" },
-        restavracija: { sl: "restavracija", en: "restaurant", de: "Restaurant" },
-        aktivnost: { sl: "aktivnost", en: "activity", de: "Aktivität" },
-        narava: { sl: "narava", en: "nature", de: "Natur" }
-      };
-
-      const typeText = language === "sl" ? typeTranslations[location.type].sl :
-                      language === "de" ? typeTranslations[location.type].de :
-                      typeTranslations[location.type].en;
-
-      const description = language === "sl" ? location.description_sl :
-                         language === "de" ? location.description_de :
-                         location.description_en;
-
-      const altText = language === "sl" ? location.alt_sl :
-                     language === "de" ? location.alt_de :
-                     location.alt_en;
-
-      const imageHtml = location.image ? `
-        <img src="${location.image}" 
-             alt="${altText || location.name}" 
-             style="width: 100%; height: 120px; object-fit: cover; border-radius: 8px; margin-bottom: 8px;"
-             loading="lazy">
-      ` : '';
-
-      marker.bindPopup(`
-        <div style="max-width: 250px; text-align: center;">
-          ${imageHtml}
-          <strong style="color: ${markerColor};">${location.name}</strong><br>
-          ${description ? `<p style="margin: 8px 0; font-size: 12px; color: #666;">${description}</p>` : ''}
-          <span style="
-            display: inline-block;
-            padding: 4px 8px;
-            background: ${markerColor};
-            color: white;
-            border-radius: 12px;
-            font-size: 12px;
-            margin-top: 4px;
-            text-transform: capitalize;
-          ">${typeText}</span>
-        </div>
-      `);
-
-      // Store marker with metadata for search
-      marker._metadata = {
-        name_sl: location.name,
-        name_en: location.name,
-        name_de: location.name,
-        type: location.type,
-        category: location.type
-      };
-
-      markersRef.current.push(marker);
-    });
-  };
+  // Filter locations based on active filter
+  const filteredLocations = allLocations.filter((location) => {
+    if (activeFilter === "all") return true;
+    if (activeFilter === "kampi" && location.type === "kamp") return true;
+    if (activeFilter === "restavracije" && location.type === "restavracija") return true;
+    if (activeFilter === "aktivnosti" && location.type === "aktivnost") return true;
+    if (activeFilter === "narava" && location.type === "narava") return true;
+    return false;
+  });
 
   const handleSearch = () => {
-    if (!searchQuery.trim()) return;
-
-    const query = searchQuery.toLowerCase();
-    let foundMarker: any = null;
-
-    // Search through markers
-    markersRef.current.forEach((marker: any) => {
-      const metadata = marker._metadata;
-      if (metadata) {
-        const nameMatch = metadata.name_sl?.toLowerCase().includes(query) ||
-                         metadata.name_en?.toLowerCase().includes(query) ||
-                         metadata.name_de?.toLowerCase().includes(query);
-        const categoryMatch = metadata.category?.toLowerCase().includes(query);
-        const typeMatch = metadata.type?.toLowerCase().includes(query);
-
-        if (nameMatch || categoryMatch || typeMatch) {
-          if (!foundMarker) foundMarker = marker;
-          // Highlight marker
-          marker.setOpacity(1);
-          if (marker.setIcon) {
-            // For regular markers, make them bounce
-            marker.bounce && marker.bounce();
-          }
-        } else {
-          // Dim other markers
-          marker.setOpacity(0.3);
-        }
-      }
-    });
-
-    // Pan to first found marker
-    if (foundMarker) {
-      mapInstanceRef.current.setView(foundMarker.getLatLng(), 14);
-      foundMarker.openPopup();
-    }
-  };
-
-  const resetSearch = () => {
-    setSearchQuery("");
-    markersRef.current.forEach((marker: any) => {
-      marker.setOpacity(1);
-    });
+    // Search functionality can be implemented here if needed
   };
 
   return (
-    <section id="map-section" className="py-12 bg-muted/30">
-      <div className="container mx-auto px-4">
-        <div className="text-center mb-8">
-          <h2 className="font-serif text-3xl font-semibold mb-4">
-            {t("Interaktivni zemljevid", "Interactive Map", "Interaktive Karte")}
-          </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            {t(
-              "Poiščite in raziščite lokacije ter aktivnosti v Beli krajini",
-              "Search and explore locations and activities in White Carniola",
-              "Suchen und erkunden Sie Orte und Aktivitäten in Weißkrain"
-            )}
-          </p>
-        </div>
-
-        {/* Search Bar */}
-        <div className="flex gap-4 mb-6 max-w-xl mx-auto">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="text"
-              placeholder={t("Iskanje lokacij...", "Search locations...", "Standorte suchen...")}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10"
-              data-testid="map-search-input"
-              onKeyPress={(e) => e.key === "Enter" && handleSearch()}
-            />
-          </div>
-          <Button onClick={handleSearch} data-testid="map-search-button">
-            <Search className="w-4 h-4" />
+    <div className="space-y-6">
+      {/* Search and Filter Controls */}
+      <div className="flex flex-col md:flex-row gap-4">
+        <div className="flex-1 flex gap-2">
+          <Input
+            type="text"
+            placeholder={t("Iščite lokacije...", "Search locations...", "Suchen Sie Standorte...")}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="flex-1"
+          />
+          <Button onClick={handleSearch} size="icon">
+            <Search className="h-4 w-4" />
+            <span className="sr-only">
+              {t("Išči", "Search", "Suchen")}
+            </span>
           </Button>
-          {searchQuery && (
-            <Button variant="outline" onClick={resetSearch} data-testid="map-reset-search">
-              {t("Resetiraj", "Reset", "Zurücksetzen")}
-            </Button>
-          )}
         </div>
-
-        {/* Category Filters */}
-        <div className="flex flex-wrap justify-center gap-3 mb-8">
+        
+        <div className="flex gap-2 overflow-x-auto">
           <Button
             variant={activeFilter === "all" ? "default" : "outline"}
             onClick={() => setActiveFilter("all")}
-            className="flex items-center gap-2"
-            data-testid="filter-all"
+            className="whitespace-nowrap"
           >
-            <MapPin className="w-4 h-4" />
+            <MapPin className="w-4 h-4 mr-2" />
             {t("Vse", "All", "Alle")}
           </Button>
           <Button
             variant={activeFilter === "kampi" ? "default" : "outline"}
             onClick={() => setActiveFilter("kampi")}
-            className="flex items-center gap-2"
-            data-testid="filter-camps"
-            style={{ backgroundColor: activeFilter === "kampi" ? "#22c55e" : undefined }}
+            className="whitespace-nowrap"
           >
-            <Tent className="w-4 h-4" />
+            <Tent className="w-4 h-4 mr-2" />
             {t("Kampi", "Camps", "Camps")}
           </Button>
           <Button
             variant={activeFilter === "restavracije" ? "default" : "outline"}
             onClick={() => setActiveFilter("restavracije")}
-            className="flex items-center gap-2"
-            data-testid="filter-restaurants"
-            style={{ backgroundColor: activeFilter === "restavracije" ? "#ef4444" : undefined }}
+            className="whitespace-nowrap"
           >
-            <Utensils className="w-4 h-4" />
+            <Utensils className="w-4 h-4 mr-2" />
             {t("Restavracije", "Restaurants", "Restaurants")}
           </Button>
           <Button
             variant={activeFilter === "aktivnosti" ? "default" : "outline"}
             onClick={() => setActiveFilter("aktivnosti")}
-            className="flex items-center gap-2"
-            data-testid="filter-activities"
-            style={{ backgroundColor: activeFilter === "aktivnosti" ? "#3b82f6" : undefined }}
+            className="whitespace-nowrap"
           >
-            <TreePine className="w-4 h-4" />
+            <TreePine className="w-4 h-4 mr-2" />
             {t("Aktivnosti", "Activities", "Aktivitäten")}
           </Button>
           <Button
             variant={activeFilter === "narava" ? "default" : "outline"}
             onClick={() => setActiveFilter("narava")}
-            className="flex items-center gap-2"
-            data-testid="filter-nature"
-            style={{ backgroundColor: activeFilter === "narava" ? "#f97316" : undefined }}
+            className="whitespace-nowrap"
           >
-            <Mountain className="w-4 h-4" />
+            <Mountain className="w-4 h-4 mr-2" />
             {t("Narava", "Nature", "Natur")}
           </Button>
         </div>
-
-        <div className="bg-card rounded-xl shadow-lg overflow-hidden">
-          <div
-            ref={mapRef}
-            className="map-container"
-            data-testid="interactive-map"
-            style={{ height: "500px", width: "100%" }}
-          />
-        </div>
       </div>
-    </section>
+
+      {/* Map Container */}
+      <div className="border border-gray-200 rounded-lg overflow-hidden shadow-md">
+        <MapContainer 
+          center={[45.5800, 15.3100]} 
+          zoom={12} 
+          style={{ height: "70vh", width: "100%" }}
+          className="z-0"
+        >
+          <TileLayer
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          />
+          
+          {/* Render filtered locations */}
+          {filteredLocations.map((location, idx) => {
+            const description = language === "sl" ? location.description_sl :
+                             language === "de" ? location.description_de :
+                             location.description_en;
+
+            const typeTranslations = {
+              kamp: { sl: "kamp", en: "camp", de: "Camp" },
+              restavracija: { sl: "restavracija", en: "restaurant", de: "Restaurant" },
+              aktivnost: { sl: "aktivnost", en: "activity", de: "Aktivität" },
+              narava: { sl: "narava", en: "nature", de: "Natur" }
+            };
+
+            const typeText = language === "sl" ? typeTranslations[location.type].sl :
+                            language === "de" ? typeTranslations[location.type].de :
+                            typeTranslations[location.type].en;
+
+            return (
+              <Marker 
+                key={`${location.name}-${idx}`} 
+                position={[location.lat, location.lng]} 
+                icon={icons[location.type]}
+              >
+                <Popup>
+                  <div className="max-w-xs text-center">
+                    {location.image && (
+                      <img 
+                        src={location.image} 
+                        alt={location.name}
+                        className="w-full h-24 object-cover rounded mb-2"
+                        loading="lazy"
+                      />
+                    )}
+                    <div className="font-bold text-sm mb-1">{location.name}</div>
+                    {description && (
+                      <div className="text-xs text-gray-600 mb-2">{description}</div>
+                    )}
+                    <div className="inline-block px-2 py-1 bg-blue-500 text-white text-xs rounded capitalize">
+                      {typeText}
+                    </div>
+                  </div>
+                </Popup>
+              </Marker>
+            );
+          })}
+
+          {/* Render attractions if available */}
+          {attractions?.map((attraction, idx) => (
+            <Marker 
+              key={`attraction-${idx}`} 
+              position={[attraction.latitude, attraction.longitude]}
+              icon={icons.narava}
+            >
+              <Popup>
+                <div className="max-w-xs">
+                  <div className="font-bold text-sm mb-1">
+                    {language === "sl" ? attraction.name_sl : 
+                     language === "de" ? attraction.name_de : attraction.name_en}
+                  </div>
+                  <div className="text-xs text-gray-600">
+                    {language === "sl" ? attraction.description_sl : 
+                     language === "de" ? attraction.description_de : attraction.description_en}
+                  </div>
+                </div>
+              </Popup>
+            </Marker>
+          ))}
+        </MapContainer>
+      </div>
+      
+      {/* Location Count */}
+      <div className="text-sm text-gray-600 text-center">
+        {t(
+          `Prikazano ${filteredLocations.length} lokacij`, 
+          `Showing ${filteredLocations.length} locations`,
+          `${filteredLocations.length} Standorte angezeigt`
+        )}
+      </div>
+    </div>
   );
 }

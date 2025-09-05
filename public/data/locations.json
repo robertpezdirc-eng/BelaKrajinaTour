@@ -2,8 +2,8 @@
   {
     "name": "Kamp Podzemelj",
     "type": "kamp",
-    "lat": 45.6043,
-    "lng": 15.2763,
+    "lat": 45.6142,
+    "lng": 15.3036,
     "image": "https://www.kamp-podzemelj.si/wp-content/uploads/2022/06/IMG_20220618_153155-scaled.jpg",
     "alt_sl": "Kamp Podzemelj ob reki Kolpi",
     "alt_en": "Camp Podzemelj by Kolpa River",
@@ -132,8 +132,8 @@
   {
     "name": "Izvir reke Krupe",
     "type": "narava",
-    "lat": 45.6550,
-    "lng": 15.1850,
+    "lat": 45.5528,
+    "lng": 15.3142,
     "image": "https://www.slovenia.info/uploads/media/79905_Izvir_reke_Krupe.jpg",
     "alt_sl": "Izvir reke Krupe z čisto vodo",
     "alt_en": "Krupa River spring with clear water",
