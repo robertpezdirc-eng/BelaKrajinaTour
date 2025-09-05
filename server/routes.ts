@@ -308,6 +308,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Visit counter - simple in-memory storage
+  let visitCount = 0;
+
+  app.get("/api/visits", async (req, res) => {
+    try {
+      res.json({ count: visitCount });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get visit count" });
+    }
+  });
+
+  app.post("/api/visits", async (req, res) => {
+    try {
+      visitCount++;
+      res.json({ count: visitCount, message: "Visit recorded" });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to record visit" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -20,6 +20,7 @@ import { PhotoGallery } from "@/components/photo-gallery";
 import { ContactSos } from "@/components/contact-sos";
 import { WeatherWidget } from "@/components/weather-widget";
 import { SocialSharing } from "@/components/social-sharing";
+import { VisitCounter } from "@/components/visit-counter";
 import { useToast } from "@/hooks/use-toast";
 import type { Attraction, Activity, Cuisine, Accommodation } from "@shared/schema";
 
@@ -257,7 +258,8 @@ export default function Home() {
               <InteractiveMap />
             </div>
             <div className="lg:col-span-1">
-              <div className="sticky top-4">
+              <div className="sticky top-4 space-y-4">
+                <VisitCounter />
                 <WeatherWidget />
               </div>
             </div>
