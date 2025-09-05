@@ -4,6 +4,8 @@ import { MapContainer, TileLayer, Marker, Popup, ScaleControl } from 'react-leaf
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import 'leaflet-routing-machine/dist/leaflet-routing-machine.css';
+import 'leaflet-routing-machine';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -117,6 +119,7 @@ export function InteractiveMap() {
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [mapInstance, setMapInstance] = useState<any>(null);
+  const [routingControl, setRoutingControl] = useState<any>(null);
   const mapKey = useRef(Math.random().toString(36));
   
   // Helper functions
@@ -233,6 +236,58 @@ export function InteractiveMap() {
       iconAnchor: [15, 15]
     });
   };
+  
+  // Start navigation route
+  const startRoute = (target: any) => {
+    if (!userLocation) {
+      alert(t("Najprej omogočite geolokacijo.", "Please enable geolocation first.", "Bitte aktivieren Sie die Geolokalisierung zuerst."));
+      return;
+    }
+    
+    if (!mapInstance) return;
+    
+    // Remove existing route
+    if (routingControl) {
+      mapInstance.removeControl(routingControl);
+    }
+    
+    // Create new routing control
+    const newRoutingControl = (L as any).Routing.control({
+      waypoints: [
+        L.latLng(userLocation[0], userLocation[1]),
+        L.latLng(target.lat, target.lng)
+      ],
+      lineOptions: {
+        styles: [{ color: '#3B82F6', opacity: 0.7, weight: 6 }]
+      },
+      router: (L as any).Routing.osrmv1({
+        serviceUrl: 'https://router.project-osrm.org/route/v1'
+      }),
+      fitSelectedRoutes: true,
+      createMarker: function() { return null; }, // Don't create default markers
+      addWaypoints: false, // Disable adding waypoints by clicking
+      routeWhileDragging: false,
+      show: false // Hide the routing instructions panel
+    });
+    
+    newRoutingControl.on('routesfound', function(e: any) {
+      const route = e.routes[0];
+      const distance = route.summary.totalDistance; // meters
+      const time = route.summary.totalTime; // seconds
+      
+      const distanceKm = distance > 1000 ? `${(distance/1000).toFixed(1)} km` : `${Math.round(distance)} m`;
+      const timeMin = Math.round(time/60);
+      
+      alert(t(
+        `Razdalja: ${distanceKm}\nOcenjeni čas: ${timeMin} min`,
+        `Distance: ${distanceKm}\nEstimated time: ${timeMin} min`,
+        `Entfernung: ${distanceKm}\nGeschätzte Zeit: ${timeMin} min`
+      ));
+    });
+    
+    mapInstance.addControl(newRoutingControl);
+    setRoutingControl(newRoutingControl);
+  };
 
   return (
     <div className="space-y-6">
@@ -300,10 +355,22 @@ export function InteractiveMap() {
                   key={idx}
                   className="cursor-pointer p-2 hover:bg-gray-100 rounded text-sm"
                   onClick={() => {
-                    // Animate to this location on map
-                    if (mapInstance) {
-                      mapInstance.flyTo([result.lat, result.lng], 15, { animate: true, duration: 1.5 });
+                    // Confirm before starting route
+                    const confirmed = window.confirm(t(
+                      `Želite začeti pot do ${result.name}?`,
+                      `Do you want to start navigation to ${result.name}?`,
+                      `Möchten Sie die Navigation zu ${result.name} starten?`
+                    ));
+                    
+                    if (confirmed) {
+                      startRoute(result);
+                    } else {
+                      // Just fly to location without route
+                      if (mapInstance) {
+                        mapInstance.flyTo([result.lat, result.lng], 15, { animate: true, duration: 1.5 });
+                      }
                     }
+                    
                     setSearchResults([]);
                     setSearchQuery(result.name);
                   }}
@@ -462,7 +529,211 @@ export function InteractiveMap() {
           )}
           <ScaleControl imperial={false} position="bottomright" />
           
-          {/* Markers removed */}
+          {/* Enhanced markers with routing functionality */}
+          <MarkerClusterGroup
+            chunkedLoading
+            iconCreateFunction={(cluster: any) => {
+              const count = cluster.getChildCount();
+              let size = 'small';
+              if (count >= 10) size = 'large';
+              else if (count >= 5) size = 'medium';
+              
+              return L.divIcon({
+                html: `<div class="cluster-icon cluster-${size}">${count}</div>`,
+                className: 'custom-marker-cluster',
+                iconSize: [40, 40]
+              });
+            }}
+          >
+            {/* User location marker with transport mode icon */}
+            {userLocation && (
+              <Marker 
+                position={userLocation}
+                icon={getUserLocationIcon()}
+              >
+                <Popup>
+                  <div className="text-center p-2">
+                    <div className="font-bold text-blue-600 mb-2">
+                      {t("Tukaj se nahajate", "You are here", "Sie befinden sich hier")}
+                    </div>
+                    <div className="text-sm">
+                      {getTransportIcon()} 
+                      <span className="ml-1">
+                        {transportMode === 'walk' ? t("Hoja / pes", "Walk / dog", "Zu Fuß / Hund") :
+                         transportMode === 'bike' ? t("Kolo", "Bike", "Fahrrad") :
+                         t("Avto", "Car", "Auto")}
+                      </span>
+                    </div>
+                  </div>
+                </Popup>
+              </Marker>
+            )}
+            
+            {/* Regular location markers with navigation */}
+            {filteredLocations.map((location, idx) => {
+            const description = language === "sl" ? location.description_sl :
+                             language === "de" ? location.description_de :
+                             location.description_en;
+
+            const typeTranslations = {
+              kamp: { sl: "kamp", en: "camp", de: "Camp" },
+              restavracija: { sl: "restavracija", en: "restaurant", de: "Restaurant" },
+              aktivnost: { sl: "aktivnost", en: "activity", de: "Aktivität" },
+              narava: { sl: "narava", en: "nature", de: "Natur" }
+            };
+
+            const typeText = language === "sl" ? typeTranslations[location.type].sl :
+                            language === "de" ? typeTranslations[location.type].de :
+                            typeTranslations[location.type].en;
+
+            // Calculate distance and time if user location is available
+            const distance = userLocation ? calculateDistance(userLocation[0], userLocation[1], location.lat, location.lng) : null;
+            const walkTime = distance ? estimateTime(distance, 'walk') : null;
+            const bikeTime = distance ? estimateTime(distance, 'bike') : null;
+            const carTime = distance ? estimateTime(distance, 'car') : null;
+
+              return (
+                <Marker 
+                  key={`${location.name}-${idx}`} 
+                  position={[location.lat, location.lng] as [number, number]} 
+                  icon={icons[location.type]}
+                >
+                  <Popup>
+                    <div className="max-w-xs text-center p-2">
+                      {location.image && (
+                        <img 
+                          src={location.image} 
+                          alt={location.name}
+                          className="w-full max-w-[200px] h-32 object-cover rounded-lg mb-3 shadow-sm"
+                          loading="lazy"
+                        />
+                      )}
+                      <div className="font-bold text-base mb-2 text-gray-800">{location.name}</div>
+                      {description && (
+                        <div className="text-sm text-gray-600 mb-3 leading-relaxed">{description}</div>
+                      )}
+                      
+                      {/* Distance and time information */}
+                      {distance && (
+                        <div className="bg-blue-50 p-2 rounded mb-3 text-sm">
+                          <div className="font-semibold text-blue-800 mb-1">
+                            📍 {t("Zračna razdalja", "Air distance", "Luftlinie")}: {Math.round(distance)}m
+                          </div>
+                          <div className="text-blue-700 space-y-1">
+                            <div>🚶 {t("Hoja", "Walk", "Zu Fuß")}: ~{walkTime} min</div>
+                            <div>🚲 {t("Kolo", "Bike", "Fahrrad")}: ~{bikeTime} min</div>
+                            <div>🚗 {t("Avto", "Car", "Auto")}: ~{carTime} min</div>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Navigation button */}
+                      {userLocation && (
+                        <div className="mb-3">
+                          <Button
+                            onClick={() => {
+                              const confirmed = window.confirm(t(
+                                `Želite začeti pot do ${location.name}?`,
+                                `Do you want to start navigation to ${location.name}?`,
+                                `Möchten Sie die Navigation zu ${location.name} starten?`
+                              ));
+                              if (confirmed) {
+                                startRoute(location);
+                              }
+                            }}
+                            className="bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1 rounded transition-colors"
+                          >
+                            🧭 {t("Navigacija", "Navigation", "Navigation")}
+                          </Button>
+                        </div>
+                      )}
+                      
+                      {location.link && (
+                        <div className="mb-3">
+                          <a 
+                            href={location.link} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="inline-block px-3 py-1 bg-green-500 text-white text-sm rounded hover:bg-green-600 transition-colors"
+                          >
+                            {t("Več informacij", "More info", "Mehr Infos")}
+                          </a>
+                        </div>
+                      )}
+                      <div className="inline-block px-3 py-1 bg-gray-500 text-white text-sm rounded capitalize shadow-sm">
+                        {typeText}
+                      </div>
+                    </div>
+                  </Popup>
+                </Marker>
+              );
+            })}
+
+            {/* Render attractions if available */}
+            {attractions?.map((attraction, idx) => {
+              const distance = userLocation ? calculateDistance(userLocation[0], userLocation[1], attraction.latitude, attraction.longitude) : null;
+              const walkTime = distance ? estimateTime(distance, 'walk') : null;
+              const bikeTime = distance ? estimateTime(distance, 'bike') : null;
+              const carTime = distance ? estimateTime(distance, 'car') : null;
+              
+              return (
+                <Marker 
+                  key={`attraction-${idx}`} 
+                  position={[attraction.latitude, attraction.longitude] as [number, number]}
+                  icon={icons.narava}
+                >
+                  <Popup>
+                    <div className="max-w-xs text-center p-2">
+                      <div className="font-bold text-base mb-2 text-gray-800">
+                        {language === "sl" ? attraction.name_sl : 
+                         language === "de" ? attraction.name_de : attraction.name_en}
+                      </div>
+                      <div className="text-sm text-gray-600 mb-3 leading-relaxed">
+                        {language === "sl" ? attraction.description_sl : 
+                         language === "de" ? attraction.description_de : attraction.description_en}
+                      </div>
+                      
+                      {/* Distance and time for attractions */}
+                      {distance && (
+                        <div className="bg-blue-50 p-2 rounded mb-2 text-sm">
+                          <div className="font-semibold text-blue-800 mb-1">
+                            📍 {Math.round(distance)}m
+                          </div>
+                          <div className="text-blue-700">
+                            🚶 ~{walkTime}min | 🚲 ~{bikeTime}min | 🚗 ~{carTime}min
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Navigation for attractions */}
+                      {userLocation && (
+                        <div className="mb-2">
+                          <Button
+                            onClick={() => {
+                              const confirmed = window.confirm(t(
+                                `Želite začeti pot do ${language === "sl" ? attraction.name_sl : 
+                                 language === "de" ? attraction.name_de : attraction.name_en}?`,
+                                `Do you want to start navigation to ${language === "sl" ? attraction.name_sl : 
+                                 language === "de" ? attraction.name_de : attraction.name_en}?`,
+                                `Möchten Sie die Navigation zu ${language === "sl" ? attraction.name_sl : 
+                                 language === "de" ? attraction.name_de : attraction.name_en} starten?`
+                              ));
+                              if (confirmed) {
+                                startRoute({ lat: attraction.latitude, lng: attraction.longitude, name: language === "sl" ? attraction.name_sl : attraction.name_en });
+                              }
+                            }}
+                            className="bg-blue-500 hover:bg-blue-600 text-white text-xs px-2 py-1 rounded"
+                          >
+                            🧭 {t("Navigacija", "Navigation", "Navigation")}
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  </Popup>
+                </Marker>
+              );
+            })}
+          </MarkerClusterGroup>
         </MapContainer>
       </div>
       
