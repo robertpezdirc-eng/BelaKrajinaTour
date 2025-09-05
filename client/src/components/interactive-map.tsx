@@ -194,13 +194,19 @@ export function InteractiveMap() {
   };
 
   const handleLocateUser = () => {
+    console.log('Geolocation button clicked');
+    
     if (!navigator.geolocation) {
       alert(t("Vaša naprava ne podpira geolokacije.", "Your device doesn't support geolocation.", "Ihr Gerät unterstützt keine Geolokalisierung."));
       return;
     }
     
+    // Show loading message
+    alert(t("Pridobivam vašo lokacijo...", "Getting your location...", "Ermittlung Ihres Standorts..."));
+    
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        console.log('Geolocation success:', position);
         const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
         setUserLocation(coords);
         
@@ -210,10 +216,32 @@ export function InteractiveMap() {
             mapInstance.flyTo(coords, 13, { animate: true, duration: 1.5 });
           }
         }, 200);
+        
+        alert(t("Lokacija pridobljena!", "Location found!", "Standort gefunden!"));
       },
       (error) => {
         console.error('Geolocation error:', error);
-        alert(t("Ni mogoče pridobiti lokacije.", "Unable to get location.", "Standort kann nicht ermittelt werden."));
+        let errorMessage = "";
+        switch(error.code) {
+          case error.PERMISSION_DENIED:
+            errorMessage = t("Dostop do lokacije je zavrnjen. Omogočite geolokacijo v nastavitvah brskalnika.", "Location access denied. Enable geolocation in browser settings.", "Standortzugriff verweigert. Aktivieren Sie die Geolokalisierung in den Browsereinstellungen.");
+            break;
+          case error.POSITION_UNAVAILABLE:
+            errorMessage = t("Lokacija ni na voljo.", "Location unavailable.", "Standort nicht verfügbar.");
+            break;
+          case error.TIMEOUT:
+            errorMessage = t("Zahteva za lokacijo je potekla.", "Location request timed out.", "Standortanfrage ist abgelaufen.");
+            break;
+          default:
+            errorMessage = t("Neznana napaka pri pridobivanju lokacije.", "Unknown error getting location.", "Unbekannter Fehler beim Abrufen des Standorts.");
+            break;
+        }
+        alert(errorMessage);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 60000
       }
     );
   };
