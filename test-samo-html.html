@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OSNOVNI TEST</title>
+</head>
+<body>
+    <h1 style="color: red; font-size: 50px;">HTML SE NALOŽI!</h1>
+    <p style="font-size: 30px;">Če vidite to besedilo, potem HTML deluje.</p>
+    
+    <div id="test" style="background: yellow; padding: 20px; margin: 20px;">
+        JavaScript se ni izvedel
+    </div>
+    
+    <script>
+        document.getElementById('test').innerHTML = '<h2 style="color: green;">✅ JAVASCRIPT DELUJE!</h2>';
+        alert('USPEŠNO! HTML in JavaScript delujeta!');
+    </script>
+</body>
+</html>
