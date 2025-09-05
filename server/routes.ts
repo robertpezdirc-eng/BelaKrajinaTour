@@ -340,9 +340,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.sendFile(path.join(process.cwd(), 'static-map.html'));
   });
 
-  // Serve map viewer HTML directly
-  app.get("/map-viewer", (req, res) => {
-    res.sendFile(path.join(process.cwd(), 'map-viewer.html'));
+  // Serve the proper public folder structure
+  app.get("/projekt", (req, res) => {
+    res.sendFile(path.join(process.cwd(), 'public', 'index.html'));
+  });
+  
+  app.get("/map.js", (req, res) => {
+    res.sendFile(path.join(process.cwd(), 'public', 'map.js'));
   });
 
   // Bypass Vite completely with a simple JSON route that returns HTML  

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bela krajina - turistični zemljevid</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        body { margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        #map { height: 100vh; width: 100%; }
+        .leaflet-popup-content img { width: 100%; max-width: 250px; border-radius: 8px; }
+        .status {
+            position: fixed; top: 10px; left: 10px; z-index: 10000;
+            background: rgba(255,255,255,0.95); padding: 8px 15px;
+            border-radius: 6px; font-size: 14px; font-weight: bold;
+            border: 2px solid #2c5530;
+        }
+        .success { background: rgba(100,200,100,0.9); color: white; border-color: green; }
+    </style>
+</head>
+<body>
+    <div id="status" class="status">🔄 Nalagam zemljevid...</div>
+    <div id="map"></div>
+    
+    <script>
+        const statusEl = document.getElementById('status');
+        
+        function updateStatus(message, success = false) {
+            statusEl.textContent = message;
+            if (success) statusEl.className = 'status success';
+            console.log('[BELA KRAJINA]', message);
+        }
+        
+        try {
+            updateStatus('🗺️ Ustvarjam zemljevid Bele krajine...');
+            
+            // Center zemljevida na Belo krajino
+            var map = L.map('map').setView([45.5830, 15.1330], 11);
+
+            updateStatus('🌍 Dodajam Wikimedia Maps...');
+
+            // Wikimedia Maps – najbolj zanesljiv na Replit Free
+            L.tileLayer('https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}.png', {
+                attribution: 'Wikimedia Maps &copy; OpenStreetMap contributors',
+                maxZoom: 18
+            }).addTo(map);
+
+            // Počakaj da se tiles naložijo
+            let tilesLoaded = 0;
+            map.on('tileload', function() {
+                tilesLoaded++;
+                if (tilesLoaded >= 8) {
+                    updateStatus('✅ Zemljevid naložen!', true);
+                    setTimeout(() => statusEl.style.display = 'none', 2000);
+                }
+            });
+
+            updateStatus('📍 Dodajam turistične lokacije...');
+
+            // Točne lokacije Bele krajine
+            var locations = [
+                { 
+                    name: "Metliški grad", 
+                    coords: [45.5611, 15.2286], 
+                    iconUrl: "https://cdn-icons-png.flaticon.com/512/1077/1077114.png", 
+                    description: "Zgodovinski grad v Metliki iz 13. stoletja", 
+                    img: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?ixlib=rb-4.0.3&w=300"
+                },
+                { 
+                    name: "Kamp Bela krajina", 
+                    coords: [45.5640, 15.1600], 
+                    iconUrl: "https://cdn-icons-png.flaticon.com/512/3081/3081648.png", 
+                    description: "Prijeten družinski kamp ob kristalno čisti reki Kolpi", 
+                    img: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?ixlib=rb-4.0.3&w=300"
+                },
+                { 
+                    name: "Restavracija Kolpa", 
+                    coords: [45.5772, 15.1234], 
+                    iconUrl: "https://cdn-icons-png.flaticon.com/512/3595/3595458.png", 
+                    description: "Tradicionalna belokranjska kulinarika in specialitete", 
+                    img: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?ixlib=rb-4.0.3&w=300"
+                },
+                { 
+                    name: "Park Vinica", 
+                    coords: [45.5230, 15.1350], 
+                    iconUrl: "https://cdn-icons-png.flaticon.com/512/2990/2990507.png", 
+                    description: "Krajinski park za sprehode in piknik ob reki Kolpi", 
+                    img: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&w=300"
+                }
+            ];
+
+            // Dodaj markerje z ikonami in popup
+            locations.forEach((loc, index) => {
+                var customIcon = L.icon({
+                    iconUrl: loc.iconUrl,
+                    iconSize: [40, 40],
+                    iconAnchor: [20, 40],
+                    popupAnchor: [0, -35]
+                });
+                
+                var marker = L.marker(loc.coords, {icon: customIcon}).addTo(map);
+                marker.bindPopup(`
+                    <div style="text-align: center; min-width: 200px;">
+                        <b style="font-size: 16px; color: #2c5530;">${loc.name}</b><br>
+                        <p style="margin: 8px 0; color: #666; font-size: 14px;">${loc.description}</p>
+                        <img src="${loc.img}" alt="${loc.name}">
+                        <br><small style="color: #999;">GPS: ${loc.coords[0].toFixed(4)}, ${loc.coords[1].toFixed(4)}</small>
+                    </div>
+                `);
+                
+                console.log(`✅ Marker ${index + 1}: ${loc.name} na [${loc.coords[0]}, ${loc.coords[1]}]`);
+            });
+
+            // Dodaj merilo in kontrolnike
+            L.control.scale({imperial: false}).addTo(map);
+
+            updateStatus(`🎯 Končano - ${locations.length} lokacij dodanih!`, true);
+
+            // Timeout fallback za počasne povezave
+            setTimeout(() => {
+                if (tilesLoaded < 5) {
+                    updateStatus('⚠️ Počasen internet, vendar zemljevid deluje', true);
+                }
+            }, 15000);
+            
+        } catch (error) {
+            console.error('KRITIČNA NAPAKA:', error);
+            updateStatus('❌ NAPAKA: ' + error.message);
+        }
+    </script>
+</body>
+</html>

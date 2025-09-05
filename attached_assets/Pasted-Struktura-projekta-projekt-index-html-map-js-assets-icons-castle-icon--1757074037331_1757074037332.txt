@@ -1,0 +1,94 @@
+Struktura projekta
+/projekt
+│
+├─ index.html
+├─ map.js
+└─ assets
+    ├─ icons
+    │   ├─ castle-icon.png
+    │   ├─ camp-icon.png
+    │   ├─ restaurant-icon.png
+    │   └─ park-icon.png
+    └─ images
+        ├─ metliskigrad.jpg
+        ├─ kamp.jpg
+        ├─ restavracija.jpg
+        └─ park.jpg
+
+
+Ikone: 40×40 px PNG s prosojnim ozadjem
+
+Slike: optimizirane JPEG/PNG ~200–300 px
+
+2️⃣ HTML (index.html)
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bela krajina - turistični zemljevid</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        #map { height: 100vh; width: 100%; }
+        .leaflet-popup-content img { width: 100%; max-width: 250px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <script src="map.js"></script>
+</body>
+</html>
+
+3️⃣ JavaScript (map.js)
+// Center zemljevida na Belo krajino
+var map = L.map('map').setView([45.5830, 15.1330], 11);
+
+// Wikimedia Maps – najbolj zanesljiv na Replit Free
+L.tileLayer('https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}.png', {
+    attribution: 'Wikimedia Maps &copy; OpenStreetMap contributors',
+    maxZoom: 18
+}).addTo(map);
+
+// Točne lokacije Bele krajine
+var locations = [
+    { name: "Metliški grad", coords: [45.5611, 15.2286], iconUrl: "assets/icons/castle-icon.png", description: "Zgodovinski grad v Metliki", img: "assets/images/metliskigrad.jpg" },
+    { name: "Kamp Bela krajina", coords: [45.5640, 15.1600], iconUrl: "assets/icons/camp-icon.png", description: "Prijeten kamp ob reki Kolpi", img: "assets/images/kamp.jpg" },
+    { name: "Restavracija Kolpa", coords: [45.5772, 15.1234], iconUrl: "assets/icons/restaurant-icon.png", description: "Lokalna hrana in specialitete", img: "assets/images/restavracija.jpg" },
+    { name: "Park Vinica", coords: [45.5230, 15.1350], iconUrl: "assets/icons/park-icon.png", description: "Prijeten park za sprehode", img: "assets/images/park.jpg" }
+];
+
+// Dodaj markerje z ikonami in popup
+locations.forEach(loc => {
+    var customIcon = L.icon({
+        iconUrl: loc.iconUrl,
+        iconSize: [40, 40],
+        iconAnchor: [20, 40],
+        popupAnchor: [0, -35]
+    });
+    
+    var marker = L.marker(loc.coords, {icon: customIcon}).addTo(map);
+    marker.bindPopup(`
+        <b>${loc.name}</b><br>
+        ${loc.description}<br>
+        <img src="${loc.img}" alt="${loc.name}">
+    `);
+});
+
+// Dodaj merilo in kontrolnike
+L.control.scale({imperial: false}).addTo(map);
+
+✅ Zaključek
+
+Tile layer: Wikimedia Maps – stabilen na Replit Free
+
+Markerji: Gradovi, kampi, restavracije, parki
+
+Popup slike: Vsaka lokacija ima svojo fotografijo
+
+Interaktivnost: Zoom, pan, popup, merilo
