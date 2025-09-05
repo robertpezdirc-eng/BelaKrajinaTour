@@ -241,7 +241,14 @@ export function InteractiveMap() {
         if (activeFilter === "narava" && location.type !== "narava") return;
       }
 
-      // Define marker colors by type
+      // Define marker icons by type with real representative icons
+      const markerIcons = {
+        kamp: '⛺', // tent icon for camps
+        restavracija: '🍽️', // plate and utensils for restaurants 
+        aktivnost: '🚣', // kayak/water sports for activities
+        narava: '🏔️' // mountain for nature/attractions
+      };
+
       const markerColors = {
         kamp: '#22c55e', // green
         restavracija: '#ef4444', // red
@@ -249,21 +256,25 @@ export function InteractiveMap() {
         narava: '#f97316' // orange
       };
 
+      const markerIcon = markerIcons[location.type];
       const markerColor = markerColors[location.type];
       
-      // Create colored marker icon
+      // Create icon marker
       const customIcon = window.L.divIcon({
         html: `<div style="
-          background-color: ${markerColor};
-          width: 20px;
-          height: 20px;
+          font-size: 24px;
+          text-align: center;
+          line-height: 30px;
+          width: 30px;
+          height: 30px;
+          background: white;
+          border: 3px solid ${markerColor};
           border-radius: 50%;
-          border: 3px solid white;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-        "></div>`,
-        className: 'custom-colored-marker',
-        iconSize: [20, 20],
-        iconAnchor: [10, 10]
+          box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        ">${markerIcon}</div>`,
+        className: 'custom-icon-marker',
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
       });
 
       const marker = window.L.marker([location.lat, location.lng], { icon: customIcon })
