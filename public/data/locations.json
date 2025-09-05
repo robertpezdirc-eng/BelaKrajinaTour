@@ -93,8 +93,8 @@
   {
     "name": "Gostilna Pezdirc (Pri Ancelju)",
     "type": "restavracija",
-    "lat": 45.6810,
-    "lng": 15.3045,
+    "lat": 45.6507,
+    "lng": 15.1845,
     "image": "https://gostilnapezdirc.si/wp-content/uploads/2021/03/gostilna-pezdirc-semic.jpg",
     "alt_sl": "Gostilna Pezdirc v Semiču",
     "alt_en": "Gostilna Pezdirc in Semič",
@@ -143,43 +143,43 @@
     "description_de": "Wunderschöne natürliche Quelle mit kristallklarem Wasser"
   },
   {
-    "name": "Kamp Loka",
+    "name": "Kamp Kolpa Vinica",
     "type": "kamp",
-    "lat": 45.6550,
-    "lng": 15.2800,
+    "lat": 45.4589,
+    "lng": 15.2549,
     "image": "https://loka-ljubno.si/wp-content/uploads/2020/06/IMG_20200614_145836.jpg",
     "alt_sl": "Kamp Loka v naravi",
     "alt_en": "Camp Loka in nature",
     "alt_de": "Camp Loka in der Natur",
-    "description_sl": "Mirno kempiranje v objemu narave",
-    "description_en": "Peaceful camping embraced by nature",
-    "description_de": "Ruhiges Camping im Schoß der Natur"
+    "description_sl": "Kamp ob Kolpi z mobilnimi hišicami in restavracijo",
+    "description_en": "Kolpa riverside camp with mobile homes and restaurant",
+    "description_de": "Camp am Kolpa-Ufer mit Mobilheimen und Restaurant"
   },
   {
-    "name": "Kamp Kovačija",
+    "name": "Kamp Katra Vinica",
     "type": "kamp",
-    "lat": 45.6480,
-    "lng": 15.2700,
+    "lat": 45.4570,
+    "lng": 15.2520,
     "image": "https://www.kamp-kovacija.com/wp-content/uploads/2020/06/IMG_20200614_145836.jpg",
     "alt_sl": "Kamp Kovačija ob reki",
     "alt_en": "Camp Kovačija by the river",
     "alt_de": "Camp Kovačija am Fluss",
-    "description_sl": "Kempiranje ob čisti reki z vodnimi aktivnostmi",
-    "description_en": "Riverside camping with water activities",
-    "description_de": "Camping am Fluss mit Wasseraktivitäten"
+    "description_sl": "Družinski kamp ob reki Kolpi pri Vinici",
+    "description_en": "Family camp by Kolpa River near Vinica",
+    "description_de": "Familiencamping am Kolpa-Fluss bei Vinica"
   },
   {
-    "name": "Kamp Radenci",
-    "type": "kamp",
-    "lat": 45.4891,
-    "lng": 15.0758,
+    "name": "Izvir Lahinje",
+    "type": "narava",
+    "lat": 45.4980,
+    "lng": 15.2095,
     "image": "https://www.kamp-radenci.si/wp-content/uploads/2020/06/IMG_20200614_145836.jpg",
     "alt_sl": "Kamp Radenci s termalno vodo",
     "alt_en": "Camp Radenci with thermal water",
     "alt_de": "Camp Radenci mit Thermalwasser",
-    "description_sl": "Kempiranje s termalno vodo in wellness",
-    "description_en": "Camping with thermal water and wellness",
-    "description_de": "Camping mit Thermalwasser und Wellness"
+    "description_sl": "Naravni izvir reke Lahinje pod vasjo Belčji vrh",
+    "description_en": "Natural spring of Lahinja River below Belčji vrh village",
+    "description_de": "Natürliche Quelle des Flusses Lahinja unter dem Dorf Belčji vrh"
   },
   {
     "name": "Kamp Zeleni gaj",
