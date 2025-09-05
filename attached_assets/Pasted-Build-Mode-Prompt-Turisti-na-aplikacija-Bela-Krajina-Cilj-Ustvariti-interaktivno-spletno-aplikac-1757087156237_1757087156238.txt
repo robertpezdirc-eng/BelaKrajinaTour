@@ -1,0 +1,123 @@
+Build Mode Prompt – Turistična aplikacija Bela Krajina
+
+Cilj: Ustvariti interaktivno spletno aplikacijo za iskanje lokacij v Beli krajini z naprednim iskanjem, filtri, zemljevidom, časom potovanja in responsivnim dizajnom.
+
+1. Baza podatkov (18 lokacij)
+
+Vsaka lokacija vsebuje:
+
+{
+  "ime": "Metliški grad",
+  "tip": "grad",
+  "opis": "Zgodovinski grad v Metliki",
+  "gps": {"lat": 45.6451, "lng": 15.2663},
+  "naslov": "Metlika, Slovenija"
+}
+
+
+Tipi:
+
+🏰 Gradovi (4)
+
+🏕️ Kampi (4)
+
+🍽️ Restavracije (3)
+
+🌲 Parki (3)
+
+📍 Naslovi / znamenitosti (4)
+
+(vse 18 lokacij z natančnimi GPS koordinatami in opisom)
+
+2. Iskanje
+
+Polje za iskanje: ime, naslov, opis
+
+Dinamično filtriranje po tipih (checkboxi ali dropdown)
+
+Prazno iskanje + filter → vrne vse ustrezne tipe
+
+3. Filtri
+
+Checkboxi ali dropdown:
+
+☑️ Vsi tipi
+☐ 🏰 Gradovi
+☐ 🏕️ Kampi
+☐ 🍽️ Restavracije
+☐ 🌲 Parki
+☐ 📍 Naslovi
+
+
+Obkljukano = vključi v rezultate
+
+4. Prikaz rezultatov
+
+Vsak rezultat prikazuje:
+
+Ime + ikona tipa
+
+Kratek opis
+
+Tip
+
+Čas poti: peš, kolo, avto (računano po GPS)
+
+Primer:
+
+🍽️ Okrepčevalnica Kolpa
+📝 Hitra hrana ob Kolpi
+🏷️ restavracija
+⏱️ 🚶 15 min | 🚲 8 min | 🚗 5 min
+
+5. Zemljevid
+
+Integracija z Google Maps ali Leaflet
+
+Markerji za vse 18 lokacij z ikonami po tipu
+
+Klik na marker: prikaže info kartico z imenom, opisom, tipom in časom poti
+
+Dinamično osveževanje markerjev ob filtrih in iskanju
+
+6. Čas potovanja
+
+Izračun razdalje med uporabnikom (device GPS ali vnos lokacije) in lokacijo
+
+Prikaz časa: peš, kolo, avto
+
+Posodablja se v realnem času
+
+7. UI/UX
+
+Responsivno: mobilni + desktop prikaz
+
+Fade-in animacije za rezultate, slide-in za CTA gumbe
+
+Pulziranje ali subtilne animacije za AI pomočnika (če obstaja)
+
+Ikone ostanejo na mestu, ne premikajo se ob scrollu
+
+Mobilni dropdown za filtre
+
+8. Dodatki
+
+CTA gumbi: “Začni pot”, “Vprašaj AI”
+
+SEO-friendly URL-je (npr. /lokacija/metliski-grad)
+
+Možnost shranjevanja najljubših lokacij
+
+Možnost sortiranja po času poti ali abecedi
+
+Če želiš, lahko sedaj pripravim konkretno kodo za Replit, ki bo vključevala:
+
+HTML + CSS + JS za responsive UI
+
+Bazo 18 lokacij z GPS
+
+Filtre + iskanje
+
+Leaflet zemljevid z markerji
+
+Dinamičen izračun časa poti

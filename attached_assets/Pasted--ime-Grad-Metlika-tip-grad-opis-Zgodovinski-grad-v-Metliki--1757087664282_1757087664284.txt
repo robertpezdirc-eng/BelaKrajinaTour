@@ -1,0 +1,128 @@
+[
+  {
+    "ime": "Grad Metlika",
+    "tip": "grad",
+    "opis": "Zgodovinski grad v Metliki",
+    "gps": {"lat": 45.6512, "lng": 15.3058},
+    "naslov": "Metlika, Slovenija"
+  },
+  {
+    "ime": "Grad Žužemberk",
+    "tip": "grad",
+    "opis": "Zgodovinski grad nad reko Krko",
+    "gps": {"lat": 45.7452, "lng": 15.0528},
+    "naslov": "Žužemberk, Slovenija"
+  },
+  {
+    "ime": "Grad Kostel",
+    "tip": "grad",
+    "opis": "Srednjeveški grad v Kostelu",
+    "gps": {"lat": 45.5052, "lng": 14.9058},
+    "naslov": "Kostel, Slovenija"
+  },
+  {
+    "ime": "Grad Črnomelj",
+    "tip": "grad",
+    "opis": "Grad v središču Črnomlja",
+    "gps": {"lat": 45.5669, "lng": 15.2392},
+    "naslov": "Črnomelj, Slovenija"
+  },
+  {
+    "ime": "Kamp Podzemelj",
+    "tip": "kamp",
+    "opis": "Kamp ob reki Kolpi",
+    "gps": {"lat": 45.5793, "lng": 15.1532},
+    "naslov": "Podzemelj, Slovenija"
+  },
+  {
+    "ime": "Kamp Lahinja",
+    "tip": "kamp",
+    "opis": "Kamp ob reki Lahinji",
+    "gps": {"lat": 45.6668, "lng": 15.2440},
+    "naslov": "Lahinja, Slovenija"
+  },
+  {
+    "ime": "Kamp Adlešiči",
+    "tip": "kamp",
+    "opis": "Kamp z urejenim dostopom do reke",
+    "gps": {"lat": 45.6370, "lng": 15.3031},
+    "naslov": "Adlešiči, Slovenija"
+  },
+  {
+    "ime": "Kamp Vinica",
+    "tip": "kamp",
+    "opis": "Kamp v Vinici, ob reki Kolpi",
+    "gps": {"lat": 45.6489, "lng": 15.4190},
+    "naslov": "Vinica, Slovenija"
+  },
+  {
+    "ime": "Restavracija Pri Matetu",
+    "tip": "restavracija",
+    "opis": "Lokal z domačo hrano",
+    "gps": {"lat": 45.5650, "lng": 15.2380},
+    "naslov": "Črnomelj, Slovenija"
+  },
+  {
+    "ime": "Restavracija Kolpa",
+    "tip": "restavracija",
+    "opis": "Okrepčevalnica ob reki Kolpi",
+    "gps": {"lat": 45.5790, "lng": 15.1550},
+    "naslov": "Podzemelj, Slovenija"
+  },
+  {
+    "ime": "Pivnica Metlika",
+    "tip": "restavracija",
+    "opis": "Tradicionalna pivnica v Metliki",
+    "gps": {"lat": 45.6500, "lng": 15.3010},
+    "naslov": "Metlika, Slovenija"
+  },
+  {
+    "ime": "Park Lahinja",
+    "tip": "park",
+    "opis": "Naravni park ob reki Lahinji",
+    "gps": {"lat": 45.6670, "lng": 15.2445},
+    "naslov": "Lahinja, Slovenija"
+  },
+  {
+    "ime": "Park Kolpa",
+    "tip": "park",
+    "opis": "Krajinski park ob reki Kolpi",
+    "gps": {"lat": 45.5795, "lng": 15.1520},
+    "naslov": "Podzemelj, Slovenija"
+  },
+  {
+    "ime": "Divji potok",
+    "tip": "park",
+    "opis": "Naravni rezervat z divjo naravo",
+    "gps": {"lat": 45.6340, "lng": 15.2800},
+    "naslov": "Adlešiči, Slovenija"
+  },
+  {
+    "ime": "Griblje 25D",
+    "tip": "naslov",
+    "opis": "Naslov za točno lokacijo Griblje",
+    "gps": {"lat": 45.6445, "lng": 15.2650},
+    "naslov": "Griblje, Slovenija"
+  },
+  {
+    "ime": "Črnomelj center",
+    "tip": "naslov",
+    "opis": "Središče Črnomlja",
+    "gps": {"lat": 45.5660, "lng": 15.2390},
+    "naslov": "Črnomelj, Slovenija"
+  },
+  {
+    "ime": "Metlika center",
+    "tip": "naslov",
+    "opis": "Središče Metlike",
+    "gps": {"lat": 45.6512, "lng": 15.3058},
+    "naslov": "Metlika, Slovenija"
+  },
+  {
+    "ime": "Vinica center",
+    "tip": "naslov",
+    "opis": "Središče Vinice",
+    "gps": {"lat": 45.6489, "lng": 15.4190},
+    "naslov": "Vinica, Slovenija"
+  }
+]

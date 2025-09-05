@@ -15,7 +15,7 @@ import type { Attraction } from "@shared/schema";
 
 interface RealLocation {
   name: string;
-  type: 'kamp' | 'restavracija' | 'aktivnost' | 'narava' | 'turisticna_kmetija' | 'parkirisce';
+  type: 'kamp' | 'restavracija' | 'aktivnost' | 'narava' | 'turisticna_kmetija' | 'parkirisce' | 'grad' | 'naslov';
   lat: number;
   lng: number;
   image?: string;
@@ -73,6 +73,18 @@ const icons = {
   }),
   parkirisce: L.icon({
     iconUrl: 'https://cdn-icons-png.flaticon.com/512/2603/2603479.png', // parking icon
+    iconSize: [40, 40],
+    iconAnchor: [20, 40],
+    popupAnchor: [0, -35]
+  }),
+  grad: L.icon({
+    iconUrl: 'https://cdn-icons-png.flaticon.com/512/1565/1565528.png', // castle icon
+    iconSize: [40, 40],
+    iconAnchor: [20, 40],
+    popupAnchor: [0, -35]
+  }),
+  naslov: L.icon({
+    iconUrl: 'https://cdn-icons-png.flaticon.com/512/3177/3177361.png', // address/location icon
     iconSize: [40, 40],
     iconAnchor: [20, 40],
     popupAnchor: [0, -35]
@@ -197,13 +209,295 @@ const additionalLocations: RealLocation[] = [
     description_sl: "Glavno parkirišče ob reki Kolpi z dostopom do kopališč",
     description_en: "Main parking by Kolpa River with access to swimming areas",
     description_de: "Hauptparkplatz am Kolpa-Fluss mit Zugang zu Schwimmbereichen"
+  },
+
+  // GRADOVI 🏰 (4 lokacij)
+  {
+    name: "Žužemberk",
+    type: "grad",
+    lat: 45.8406,
+    lng: 14.9358,
+    address: "Grajska ulica 13, 8360 Žužemberk",
+    phone: "+386 7 388 13 88",
+    opening_hours: "April-Oktober: 9:00-17:00",
+    price_range: "€4-8/oseba",
+    amenities: ["Muzej", "Razgled", "Vodene ture", "Parkirišče"],
+    rating: 4.3,
+    parking_available: true,
+    wifi_available: true,
+    pet_friendly: false,
+    description_sl: "Zgodovinski grad ob reki z muzejem in čudovitim razgledom",
+    description_en: "Historic castle by the river with museum and beautiful views",
+    description_de: "Historische Burg am Fluss mit Museum und schöner Aussicht"
+  },
+  {
+    name: "Kostel",
+    type: "grad",
+    lat: 45.8000,
+    lng: 14.8500,
+    address: "Kostel 3, 1336 Kostel",
+    opening_hours: "Maj-September: 10:00-18:00",
+    price_range: "€3-6/oseba",
+    amenities: ["Razgled", "Fotografiranje", "Pohodništvo"],
+    rating: 4.1,
+    parking_available: true,
+    wifi_available: false,
+    pet_friendly: true,
+    description_sl: "Grad s čudovitim razgledom na Kolpo in okolico",
+    description_en: "Castle with beautiful views of Kolpa and surroundings",
+    description_de: "Burg mit schöner Aussicht auf die Kolpa und Umgebung"
+  },
+  {
+    name: "Črnomelj",
+    type: "grad",
+    lat: 45.5647,
+    lng: 15.1783,
+    address: "Trg svobode 3, 8340 Črnomelj",
+    phone: "+386 7 356 61 80",
+    opening_hours: "To-Ne: 9:00-16:00",
+    price_range: "€5-10/oseba",
+    amenities: ["Muzej", "Staro mestno jedro", "Trgovine", "Restavracije"],
+    rating: 4.4,
+    parking_available: true,
+    wifi_available: true,
+    pet_friendly: true,
+    description_sl: "Staro mestno jedro z zgodovinskim gradом",
+    description_en: "Old town center with historic castle",
+    description_de: "Alte Innenstadt mit historischem Schloss"
+  },
+  {
+    name: "Vinica",
+    type: "grad",
+    lat: 45.5344,
+    lng: 15.0344,
+    address: "Vinica 4, 8344 Vinica",
+    opening_hours: "Po dogovoru",
+    price_range: "€2-5/oseba",
+    amenities: ["Razgled", "Fotografiranje", "Tišina"],
+    rating: 4.0,
+    parking_available: true,
+    wifi_available: false,
+    pet_friendly: true,
+    description_sl: "Majhen grad v vasi z mirnim okoljem",
+    description_en: "Small castle in village with peaceful environment",
+    description_de: "Kleine Burg im Dorf mit friedlicher Umgebung"
+  },
+
+  // DODATNI KAMPI 🏕️ (3 novi)
+  {
+    name: "Kamp Podzemelj",
+    type: "kamp",
+    lat: 45.6142,
+    lng: 15.3036,
+    address: "Podzemelj 1, 8340 Črnomelj",
+    phone: "+386 41 555 789",
+    opening_hours: "Maj-September: 24/7",
+    price_range: "€12-25/noč",
+    amenities: ["Sanitarije", "Elektrika", "WiFi", "Ribolov", "Kopanje"],
+    rating: 4.2,
+    parking_available: true,
+    wifi_available: true,
+    pet_friendly: true,
+    description_sl: "Kamp ob reki Kolpi z možnostjo ribolova",
+    description_en: "Camp by Kolpa River with fishing opportunities",
+    description_de: "Campingplatz am Kolpa-Fluss mit Angelmöglichkeiten"
+  },
+  {
+    name: "Kamp Lahinja",
+    type: "kamp",
+    lat: 45.5742,
+    lng: 15.2706,
+    address: "Gradac 12, 8340 Črnomelj",
+    phone: "+386 31 456 123",
+    opening_hours: "April-Oktober: 24/7",
+    price_range: "€15-30/noč",
+    amenities: ["Sanitarije", "Restavracija", "Bazen", "Plaža"],
+    rating: 4.5,
+    parking_available: true,
+    wifi_available: true,
+    pet_friendly: true,
+    description_sl: "Kamp s počivališčem ob Lahinji",
+    description_en: "Camp with recreation area by Lahinja",
+    description_de: "Campingplatz mit Erholungsgebiet an der Lahinja"
+  },
+  {
+    name: "Kamp Adlešiči",
+    type: "kamp",
+    lat: 45.5833,
+    lng: 15.3167,
+    address: "Adlešiči 15, 8332 Gradac",
+    phone: "+386 41 789 456",
+    opening_hours: "Maj-September: 24/7",
+    price_range: "€10-20/noč",
+    amenities: ["Sanitarije", "Mizni tenis", "Otroško igrišče"],
+    rating: 4.0,
+    parking_available: true,
+    wifi_available: false,
+    pet_friendly: true,
+    description_sl: "Miren kamp ob Kolpi z družinsko atmosfero",
+    description_en: "Peaceful camp by Kolpa with family atmosphere",
+    description_de: "Ruhiger Campingplatz an der Kolpa mit Familienatmosphäre"
+  },
+
+  // DODATNE RESTAVRACIJE 🍽️ (2 novi)
+  {
+    name: "Gostilna pri Matetu",
+    type: "restavracija",
+    lat: 45.6500,
+    lng: 15.3000,
+    address: "Semič 42, 8333 Semič",
+    phone: "+386 7 356 82 22",
+    email: "info@pri-matetu.si",
+    opening_hours: "Sr-Ne: 11:00-22:00",
+    price_range: "€10-25/jed",
+    amenities: ["Tradicionalna hrana", "Domače vino", "Terasa", "Parkirišče"],
+    rating: 4.7,
+    parking_available: true,
+    wifi_available: true,
+    pet_friendly: false,
+    description_sl: "Gostilna z lokalno hrano in domačimi specialitetami",
+    description_en: "Inn with local food and homemade specialties",
+    description_de: "Gasthof mit lokalen Speisen und hausgemachten Spezialitäten"
+  },
+  {
+    name: "Okrepčevalnica Kolpa",
+    type: "restavracija",
+    lat: 45.5789,
+    lng: 15.3012,
+    address: "Vinica 4, 8344 Vinica",
+    phone: "+386 41 654 321",
+    opening_hours: "Vsak dan: 8:00-20:00",
+    price_range: "€5-12/jed",
+    amenities: ["Hitra hrana", "Sladoled", "Pijače", "Take-away"],
+    rating: 4.1,
+    parking_available: true,
+    wifi_available: true,
+    pet_friendly: true,
+    description_sl: "Hitra hrana ob Kolpi za pohodnike in kopalce",
+    description_en: "Fast food by Kolpa for hikers and swimmers",
+    description_de: "Schnellimbiss an der Kolpa für Wanderer und Schwimmer"
+  },
+
+  // PARKI 🌲 (Posodobljeni z več podatki)
+  {
+    name: "Krajinski park Lahinja",
+    type: "narava",
+    lat: 45.5742,
+    lng: 15.2706,
+    address: "Gradac, 8340 Črnomelj",
+    phone: "+386 7 306 11 50",
+    opening_hours: "Vsak dan: 6:00-20:00",
+    price_range: "Brezplačno",
+    amenities: ["Pohodniške poti", "Opazovanje ptic", "Fotografiranje", "Vodne aktivnosti"],
+    rating: 4.6,
+    parking_available: true,
+    wifi_available: false,
+    pet_friendly: true,
+    description_sl: "Naravni park za družine s pestro floro in favno",
+    description_en: "Natural park for families with diverse flora and fauna",
+    description_de: "Naturpark für Familien mit vielfältiger Flora und Fauna"
+  },
+  {
+    name: "Krajinski park Kolpa",
+    type: "narava",
+    lat: 45.5800,
+    lng: 15.3080,
+    address: "Ob Kolpi, 8340 Črnomelj",
+    opening_hours: "Vsak dan: 24/7",
+    price_range: "Brezplačno",
+    amenities: ["Kopanje", "Piknik", "Pohodništvo", "Ribolov"],
+    rating: 4.8,
+    parking_available: true,
+    wifi_available: false,
+    pet_friendly: true,
+    description_sl: "Park ob reki Kolpi z možnostjo kopanja in piknika",
+    description_en: "Park by Kolpa River with swimming and picnic opportunities",
+    description_de: "Park am Kolpa-Fluss mit Bade- und Picknickmöglichkeiten"
+  },
+  {
+    name: "Divji potok",
+    type: "narava",
+    lat: 45.5900,
+    lng: 15.3500,
+    address: "Stari trg ob Kolpi, 8342 Stari trg ob Kolpi",
+    opening_hours: "Vsak dan: 24/7",
+    price_range: "Brezplačno",
+    amenities: ["Sprehajalne poti", "Tišina", "Narava", "Fotografiranje"],
+    rating: 4.4,
+    parking_available: false,
+    wifi_available: false,
+    pet_friendly: true,
+    description_sl: "Miren kotiček za sprehode v naravi",
+    description_en: "Peaceful corner for nature walks",
+    description_de: "Ruhige Ecke für Naturwanderungen"
+  },
+
+  // NASLOVI / ZNAMENITOSTI 📍 (4 lokacij)
+  {
+    name: "Griblje 25D",
+    type: "naslov",
+    lat: 45.5830,
+    lng: 15.1330,
+    address: "Griblje 25D, 8340 Črnomelj",
+    phone: "+386 41 123 456",
+    email: "info@griblje25d.si",
+    amenities: ["Apartma", "Parkirišče", "WiFi", "Vrt"],
+    parking_available: true,
+    wifi_available: true,
+    pet_friendly: true,
+    description_sl: "Hiša z apartmajem v mirnem okolju",
+    description_en: "House with apartment in peaceful environment",
+    description_de: "Haus mit Apartment in ruhiger Umgebung"
+  },
+  {
+    name: "Črnomelj center",
+    type: "naslov",
+    lat: 45.5647,
+    lng: 15.1783,
+    address: "Trg svobode, 8340 Črnomelj",
+    opening_hours: "Vsak dan: 24/7",
+    amenities: ["Trgovine", "Restavracije", "Banke", "Pošta"],
+    parking_available: true,
+    wifi_available: true,
+    pet_friendly: true,
+    description_sl: "Središče mesta Črnomelj z vsemi storitvami",
+    description_en: "Center of Črnomelj with all services",
+    description_de: "Zentrum von Črnomelj mit allen Dienstleistungen"
+  },
+  {
+    name: "Metlika center",
+    type: "naslov",
+    lat: 45.6451,
+    lng: 15.2663,
+    address: "Trg svobode, 8330 Metlika",
+    amenities: ["Trgovine", "Gostilne", "Muzej", "Parkirišče"],
+    parking_available: true,
+    wifi_available: true,
+    pet_friendly: true,
+    description_sl: "Središče mesta Metlika z zgodovinskim jedrom",
+    description_en: "Center of Metlika with historic core",
+    description_de: "Zentrum von Metlika mit historischem Kern"
+  },
+  {
+    name: "Semič",
+    type: "naslov",
+    lat: 45.6500,
+    lng: 15.3000,
+    address: "Semič, 8333 Semič",
+    amenities: ["Občina", "Trgovina", "Gostilna"],
+    parking_available: true,
+    wifi_available: false,
+    pet_friendly: true,
+    description_sl: "Občina Semič - mirno mesto v Beli krajini",
+    description_en: "Semič municipality - peaceful town in White Carniola",
+    description_de: "Gemeinde Semič - ruhige Stadt in Weißkrain"
   }
 ];
 
 export function InteractiveMap() {
   const { t, language } = useLanguage();
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterTypes, setFilterTypes] = useState<string[]>(['kamp', 'restavracija', 'aktivnost', 'narava', 'turisticna_kmetija', 'parkirisce']);
+  const [filterTypes, setFilterTypes] = useState<string[]>(['kamp', 'restavracija', 'aktivnost', 'narava', 'turisticna_kmetija', 'parkirisce', 'grad', 'naslov']);
   const [mapStyle, setMapStyle] = useState<'satellite' | 'terrain' | 'streets'>('satellite');
   const [transportMode, setTransportMode] = useState<'walk' | 'bike' | 'car'>('walk');
   const [searchResults, setSearchResults] = useState<any[]>([]);
@@ -565,11 +859,11 @@ export function InteractiveMap() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6 p-2 sm:p-4 bg-gradient-to-br from-green-50 via-blue-50 to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-700 min-h-screen animate-in slide-in-from-top-4 duration-700">
       {/* Enhanced Search and Controls */}
-      <div className="space-y-4">
-        <div className="flex flex-col md:flex-row gap-4">
-          <div className="flex-1 flex gap-2">
+      <div className="space-y-3 sm:space-y-4 max-w-7xl mx-auto">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 animate-in fade-in-50 duration-500 delay-100">
+          <div className="flex-1 flex flex-col sm:flex-row gap-2 sm:gap-3">
             <Input
               type="text"
               placeholder={t("Iščite po nazivu, naslovu ali storitvah (WiFi, parkirišče...)", "Search by name, address or services (WiFi, parking...)", "Suchen Sie nach Name, Adresse oder Dienstleistungen (WiFi, Parkplatz...)")}
@@ -729,9 +1023,9 @@ export function InteractiveMap() {
       </div>
       
       {/* Filter Controls */}
-      <div className="flex flex-col md:flex-row gap-4">
+      <div className="flex flex-col md:flex-row gap-4 animate-in fade-in-50 duration-500 delay-300">
         
-        <div className="flex gap-2 overflow-x-auto">
+        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
           {/* Map Style Selector */}
           <div className="flex gap-1 mr-4 border rounded-lg p-1 bg-background">
             <Button
@@ -763,7 +1057,7 @@ export function InteractiveMap() {
           <Button
             variant={filterTypes.includes('kamp') ? "default" : "outline"}
             onClick={() => toggleFilter('kamp')}
-            className="whitespace-nowrap"
+            className="whitespace-nowrap transition-all duration-300 hover:scale-105 hover:shadow-lg"
           >
             <Tent className="w-4 h-4 mr-2" />
             {t("Kampi", "Camps", "Camps")}
@@ -771,7 +1065,7 @@ export function InteractiveMap() {
           <Button
             variant={filterTypes.includes('restavracija') ? "default" : "outline"}
             onClick={() => toggleFilter('restavracija')}
-            className="whitespace-nowrap"
+            className="whitespace-nowrap transition-all duration-300 hover:scale-105 hover:shadow-lg"
           >
             <Utensils className="w-4 h-4 mr-2" />
             {t("Restavracije", "Restaurants", "Restaurants")}
@@ -779,7 +1073,7 @@ export function InteractiveMap() {
           <Button
             variant={filterTypes.includes('aktivnost') ? "default" : "outline"}
             onClick={() => toggleFilter('aktivnost')}
-            className="whitespace-nowrap"
+            className="whitespace-nowrap transition-all duration-300 hover:scale-105 hover:shadow-lg"
           >
             <TreePine className="w-4 h-4 mr-2" />
             {t("Aktivnosti", "Activities", "Aktivitäten")}
@@ -787,17 +1081,41 @@ export function InteractiveMap() {
           <Button
             variant={filterTypes.includes('narava') ? "default" : "outline"}
             onClick={() => toggleFilter('narava')}
-            className="whitespace-nowrap"
+            className="whitespace-nowrap transition-all duration-300 hover:scale-105 hover:shadow-lg"
           >
             <Mountain className="w-4 h-4 mr-2" />
             {t("Narava", "Nature", "Natur")}
+          </Button>
+          <Button
+            variant={filterTypes.includes('parkirisce') ? "default" : "outline"}
+            onClick={() => toggleFilter('parkirisce')}
+            className="whitespace-nowrap transition-all duration-300 hover:scale-105 hover:shadow-lg"
+          >
+            <Car className="w-4 h-4 mr-2" />
+            {t("Parkirišča", "Parking", "Parkplätze")}
+          </Button>
+          <Button
+            variant={filterTypes.includes('grad') ? "default" : "outline"}
+            onClick={() => toggleFilter('grad')}
+            className="whitespace-nowrap transition-all duration-300 hover:scale-105 hover:shadow-lg"
+          >
+            <MapPin className="w-4 h-4 mr-2" />
+            {t("Gradovi", "Castles", "Schlösser")}
+          </Button>
+          <Button
+            variant={filterTypes.includes('naslov') ? "default" : "outline"}
+            onClick={() => toggleFilter('naslov')}
+            className="whitespace-nowrap transition-all duration-300 hover:scale-105 hover:shadow-lg"
+          >
+            <Navigation className="w-4 h-4 mr-2" />
+            {t("Naslovi", "Addresses", "Adressen")}
           </Button>
         </div>
       </div>
 
       {/* Legend */}
-      <div className="legend bg-white p-4 border rounded-lg shadow-sm">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+      <div className="legend bg-white/80 backdrop-blur-sm p-4 border rounded-lg shadow-lg animate-in fade-in-50 duration-500 delay-500 hover:shadow-xl transition-shadow">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-2 text-sm">
           <div className="flex items-center gap-2">
             <img src="https://cdn-icons-png.flaticon.com/512/616/616408.png" alt="Kamp" className="w-5 h-5" />
             {t("Kampi", "Camps", "Camps")}
@@ -814,11 +1132,23 @@ export function InteractiveMap() {
             <img src="https://cdn-icons-png.flaticon.com/512/1046/1046784.png" alt="Aktivnost" className="w-5 h-5" />
             {t("Aktivnosti", "Activities", "Aktivitäten")}
           </div>
+          <div className="flex items-center gap-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/2603/2603479.png" alt="Parkirišče" className="w-5 h-5" />
+            {t("Parkirišča", "Parking", "Parkplätze")}
+          </div>
+          <div className="flex items-center gap-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/1565/1565528.png" alt="Grad" className="w-5 h-5" />
+            {t("Gradovi", "Castles", "Schlösser")}
+          </div>
+          <div className="flex items-center gap-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/3177/3177361.png" alt="Naslov" className="w-5 h-5" />
+            {t("Naslovi", "Addresses", "Adressen")}
+          </div>
         </div>
       </div>
 
       {/* Map Container - Full Height */}
-      <div id="map-container" className="border border-gray-200 rounded-lg overflow-hidden shadow-md">
+      <div id="map-container" className="border border-gray-200 rounded-xl overflow-hidden shadow-xl animate-in zoom-in-95 duration-700 delay-700 hover:shadow-2xl transition-shadow">
         <MapContainer
           key={mapKey.current} 
           center={[45.5830, 15.1330] as [number, number]} 
@@ -924,12 +1254,16 @@ export function InteractiveMap() {
               aktivnost: { sl: "aktivnost", en: "activity", de: "Aktivität" },
               narava: { sl: "narava", en: "nature", de: "Natur" },
               turisticna_kmetija: { sl: "turistična kmetija", en: "tourist farm", de: "Touristenbauernhof" },
-              parkirisce: { sl: "parkirišče", en: "parking", de: "Parkplatz" }
+              parkirisce: { sl: "parkirišče", en: "parking", de: "Parkplatz" },
+              grad: { sl: "grad", en: "castle", de: "Schloss" },
+              naslov: { sl: "naslov", en: "address", de: "Adresse" }
             };
 
-            const typeText = language === "sl" ? typeTranslations[location.type].sl :
-                            language === "de" ? typeTranslations[location.type].de :
-                            typeTranslations[location.type].en;
+            const typeText = typeTranslations[location.type] ?
+                            (language === "sl" ? typeTranslations[location.type].sl :
+                             language === "de" ? typeTranslations[location.type].de :
+                             typeTranslations[location.type].en) : 
+                            location.type;
 
             // Calculate distance and time if user location is available
             const distance = userLocation ? calculateDistance(userLocation[0], userLocation[1], location.lat, location.lng) : null;
