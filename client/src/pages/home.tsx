@@ -23,6 +23,7 @@ import { SocialSharing } from "@/components/social-sharing";
 import { VisitCounter } from "@/components/visit-counter";
 import { useToast } from "@/hooks/use-toast";
 import type { Attraction, Activity, Cuisine, Accommodation } from "@shared/schema";
+import kolpaBackgroundImage from "@assets/generated_images/Kolpa_river_Slovenia_landscape_aaa31763.png";
 
 export default function Home() {
   const { t, language } = useLanguage();
@@ -200,7 +201,11 @@ export default function Home() {
       </header>
 
       {/* Hero Section */}
-      <section className="hero-gradient text-white py-20 relative overflow-hidden">
+      <section 
+        className="text-white py-20 relative overflow-hidden bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${kolpaBackgroundImage})` }}
+      >
+        <div className="absolute inset-0 bg-black/40"></div>
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl mx-auto text-center">
             <h2 className="font-serif text-4xl md:text-6xl font-semibold mb-6">
