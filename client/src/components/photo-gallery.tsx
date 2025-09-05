@@ -7,69 +7,115 @@ import { useLanguage } from "@/hooks/use-language";
 const galleryImages = [
   {
     id: "kolpa-river",
-    src: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+    src: "https://images.unsplash.com/photo-1622372681765-947bd5d71990?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
     title_sl: "Reka Kolpa",
     title_en: "Kolpa River",
     title_de: "Kolpa Fluss",
-    description_sl: "Čista reka Kolpa z izjemno naravo",
-    description_en: "Crystal clear Kolpa River with exceptional nature",
-    description_de: "Kristallklarer Kolpa-Fluss mit außergewöhnlicher Natur",
-    category: "nature"
+    description_sl: "Čista reka Kolpa s kristalno vodo in bujno naravo",
+    description_en: "Crystal clear Kolpa River with pristine water and lush nature",
+    description_de: "Kristallklarer Kolpa-Fluss mit reinem Wasser und üppiger Natur",
+    category: "nature",
+    alt_sl: "Reka Kolpa s čisto vodo in zeleno naravo",
+    alt_en: "Kolpa River with clear water and green nature",
+    alt_de: "Kolpa-Fluss mit klarem Wasser und grüner Natur"
   },
   {
     id: "metlika-castle",
-    src: "https://images.unsplash.com/photo-1553913861-c0fddf2619ee?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
-    title_sl: "Grad Metlika",
+    src: "https://images.unsplash.com/photo-1549740425-5e9ed4d8cd34?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+    title_sl: "Metliški grad",
     title_en: "Metlika Castle",
     title_de: "Schloss Metlika",
-    description_sl: "Zgodovinski grad Metlika",
-    description_en: "Historic Metlika Castle",
-    description_de: "Historisches Schloss Metlika",
-    category: "culture"
+    description_sl: "Zgodovinski grad Metlika, dom Belokranjskega muzeja",
+    description_en: "Historic Metlika Castle, home to the White Carniola Museum",
+    description_de: "Historisches Schloss Metlika, Heimat des Weißkrain-Museums",
+    category: "culture",
+    alt_sl: "Metliški grad z belokranjskim muzejem",
+    alt_en: "Metlika Castle with White Carniola Museum",
+    alt_de: "Schloss Metlika mit Weißkrain-Museum"
   },
   {
-    id: "wine-cellar",
-    src: "https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
-    title_sl: "Vinska klet",
-    title_en: "Wine Cellar",
-    title_de: "Weinkeller",
-    description_sl: "Tradicionalna vinska klet v Beli krajini",
-    description_en: "Traditional wine cellar in White Carniola",
-    description_de: "Traditioneller Weinkeller in Weißkrain",
-    category: "culture"
+    id: "belokranjska-vina",
+    src: "https://images.unsplash.com/photo-1568213816046-0ee1c42bd559?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+    title_sl: "Belokranjska vina",
+    title_en: "White Carniola Wines",
+    title_de: "Weißkrainer Weine",
+    description_sl: "Tradicionalno vino in kleti v Beli krajini",
+    description_en: "Traditional wine and cellars in White Carniola",
+    description_de: "Traditioneller Wein und Keller in Weißkrain",
+    category: "culture",
+    alt_sl: "Belokranjska vina v tradicionalni kleti",
+    alt_en: "White Carniola wines in traditional cellar",
+    alt_de: "Weißkrainer Weine im traditionellen Keller"
   },
   {
-    id: "hiking-trail",
-    src: "https://images.unsplash.com/photo-1551632811-561732d1e306?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
-    title_sl: "Pohodniške poti",
-    title_en: "Hiking Trails",
-    title_de: "Wanderwege",
-    description_sl: "Čudovite pohodniške poti čez Mirno goro",
-    description_en: "Beautiful hiking trails across Mirna mountain",
-    description_de: "Wunderschöne Wanderwege über den Berg Mirna",
-    category: "nature"
+    id: "kamp-podzemelj",
+    src: "https://images.unsplash.com/photo-1529408632839-a54952c491e5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+    title_sl: "Kamp Podzemelj",
+    title_en: "Camp Podzemelj",
+    title_de: "Camp Podzemelj",
+    description_sl: "Idilično kempiranje ob reki Kolpi v Podzemlju",
+    description_en: "Idyllic camping by the Kolpa River in Podzemelj",
+    description_de: "Idyllisches Camping am Kolpa-Fluss in Podzemelj",
+    category: "nature",
+    alt_sl: "Kamp Podzemelj ob reki Kolpi",
+    alt_en: "Camp Podzemelj by Kolpa River",
+    alt_de: "Camp Podzemelj am Kolpa-Fluss"
   },
   {
-    id: "traditional-food",
-    src: "https://images.unsplash.com/photo-1509440159596-0249088772ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+    id: "belokranjska-pogaca",
+    src: "https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
     title_sl: "Belokranjska pogača",
     title_en: "White Carniola Flatbread",
     title_de: "Weißkrainer Fladenbrot",
-    description_sl: "Tradicionalna belokranjska pogača",
-    description_en: "Traditional White Carniola flatbread",
-    description_de: "Traditionelles Weißkrainer Fladenbrot",
-    category: "culture"
+    description_sl: "Tradicionalna belokranjska pogača s semeni",
+    description_en: "Traditional White Carniola flatbread with seeds",
+    description_de: "Traditionelles Weißkrainer Fladenbrot mit Samen",
+    category: "culture",
+    alt_sl: "Tradicionalna belokranjska pogača",
+    alt_en: "Traditional White Carniola flatbread",
+    alt_de: "Traditionelles Weißkrainer Fladenbrot"
   },
   {
-    id: "kolpa-camping",
-    src: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
-    title_sl: "Kamp ob Kolpi",
-    title_en: "Camping by Kolpa",
-    title_de: "Camping an der Kolpa",
-    description_sl: "Kempiranje ob kristalno čisti reki Kolpa",
-    description_en: "Camping by the crystal clear Kolpa river",
-    description_de: "Camping am kristallklaren Kolpa-Fluss",
-    category: "nature"
+    id: "mirna-gora",
+    src: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+    title_sl: "Mirna gora",
+    title_en: "Mirna Mountain",
+    title_de: "Berg Mirna",
+    description_sl: "Pohodniške poti in narava na Mirni gori",
+    description_en: "Hiking trails and nature on Mirna Mountain",
+    description_de: "Wanderwege und Natur am Berg Mirna",
+    category: "nature",
+    alt_sl: "Mirna gora s pohodniškimi potmi",
+    alt_en: "Mirna Mountain with hiking trails",
+    alt_de: "Berg Mirna mit Wanderwegen"
+  },
+  {
+    id: "kolpa-adventures",
+    src: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+    title_sl: "Kolpa Adventures",
+    title_en: "Kolpa Adventures",
+    title_de: "Kolpa Adventures",
+    description_sl: "Spust po reki Kolpi s kanuji in rafti",
+    description_en: "Kolpa River rafting and canoeing adventures",
+    description_de: "Kolpa-Fluss Rafting und Kanu-Abenteuer",
+    category: "nature",
+    alt_sl: "Spuščanje po reki Kolpi",
+    alt_en: "Rafting down Kolpa River",
+    alt_de: "Rafting auf der Kolpa"
+  },
+  {
+    id: "vinica-castle",
+    src: "https://images.unsplash.com/photo-1607116862662-e2a56bcd8b70?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+    title_sl: "Grad Vinica",
+    title_en: "Vinica Castle",
+    title_de: "Schloss Vinica",
+    description_sl: "Srednjeveški grad Vinica s prekrasnim razgledom",
+    description_en: "Medieval Vinica Castle with beautiful views",
+    description_de: "Mittelalterliches Schloss Vinica mit schöner Aussicht",
+    category: "culture",
+    alt_sl: "Srednji veški grad Vinica",
+    alt_en: "Medieval Vinica Castle",
+    alt_de: "Mittelalterliches Schloss Vinica"
   }
 ];
 
@@ -88,6 +134,12 @@ export function PhotoGallery() {
     if (language === "sl") return image.description_sl;
     if (language === "de") return image.description_de;
     return image.description_en;
+  };
+
+  const getAltText = (image: any) => {
+    if (language === "sl") return image.alt_sl;
+    if (language === "de") return image.alt_de;
+    return image.alt_en;
   };
 
   const filteredImages = categoryFilter === "all" 
@@ -169,8 +221,9 @@ export function PhotoGallery() {
                 <div className="relative aspect-square">
                   <img
                     src={image.src}
-                    alt={getTitle(image)}
+                    alt={getAltText(image)}
                     className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                    loading="lazy"
                   />
                   <div className="absolute inset-0 bg-black/0 hover:bg-black/20 transition-colors duration-300" />
                   <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
@@ -224,8 +277,9 @@ export function PhotoGallery() {
               <div className="bg-white rounded-lg overflow-hidden">
                 <img
                   src={filteredImages[selectedImage].src}
-                  alt={getTitle(filteredImages[selectedImage])}
+                  alt={getAltText(filteredImages[selectedImage])}
                   className="w-full h-auto max-h-[70vh] object-contain"
+                  loading="eager"
                 />
                 <div className="p-6">
                   <h3 className="text-xl font-semibold mb-2">
