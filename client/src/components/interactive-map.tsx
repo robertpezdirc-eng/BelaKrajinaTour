@@ -120,6 +120,9 @@ export function InteractiveMap() {
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [mapInstance, setMapInstance] = useState<any>(null);
   const [routingControl, setRoutingControl] = useState<any>(null);
+  const [isNavigating, setIsNavigating] = useState(false);
+  const [currentInstructions, setCurrentInstructions] = useState<string[]>([]);
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
   const mapKey = useRef(Math.random().toString(36));
   
   // Helper functions
@@ -255,6 +258,53 @@ export function InteractiveMap() {
     }
   };
   
+  // Voice guidance functions
+  const speakInstruction = (text: string) => {
+    if (!voiceEnabled || !('speechSynthesis' in window)) return;
+    
+    // Cancel any ongoing speech
+    window.speechSynthesis.cancel();
+    
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = language === 'sl' ? 'sl-SI' : language === 'en' ? 'en-US' : 'de-DE';
+    utterance.rate = 0.8;
+    utterance.volume = 0.8;
+    
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const formatDirection = (direction: string, language: string) => {
+    const directions: Record<string, Record<string, string>> = {
+      'left': {
+        'sl': 'zavijte levo',
+        'en': 'turn left',
+        'de': 'links abbiegen'
+      },
+      'right': {
+        'sl': 'zavijte desno', 
+        'en': 'turn right',
+        'de': 'rechts abbiegen'
+      },
+      'straight': {
+        'sl': 'naravnost',
+        'en': 'go straight',
+        'de': 'geradeaus'
+      },
+      'slight left': {
+        'sl': 'rahlo levo',
+        'en': 'slight left',
+        'de': 'leicht links'
+      },
+      'slight right': {
+        'sl': 'rahlo desno',
+        'en': 'slight right', 
+        'de': 'leicht rechts'
+      }
+    };
+    
+    return directions[direction.toLowerCase()]?.[language] || direction;
+  };
+
   const getUserLocationIcon = () => {
     // Create custom icon based on transport mode
     const color = transportMode === 'walk' ? '#4F46E5' : transportMode === 'bike' ? '#10B981' : '#EF4444';
@@ -268,6 +318,35 @@ export function InteractiveMap() {
     });
   };
   
+  // Function to simulate location-based instruction updates
+  const checkLocationForInstructions = () => {
+    if (!isNavigating || currentInstructions.length === 0) return;
+    
+    // Simulate advancing through instructions (in real app, this would be based on GPS)
+    // For demo purposes, we'll cycle through instructions every 10 seconds
+    setTimeout(() => {
+      if (currentInstructions.length > 1) {
+        const nextInstructions = currentInstructions.slice(1);
+        setCurrentInstructions(nextInstructions);
+        
+        if (nextInstructions.length > 0) {
+          speakInstruction(nextInstructions[0]);
+          checkLocationForInstructions(); // Continue the cycle
+        } else {
+          // Reached destination
+          const arrivedMessage = language === 'sl' 
+            ? 'Prispeli ste na cilj!'
+            : language === 'en'
+            ? 'You have arrived at your destination!'
+            : 'Sie sind an Ihrem Ziel angekommen!';
+          
+          speakInstruction(arrivedMessage);
+          setIsNavigating(false);
+        }
+      }
+    }, 15000); // 15 second intervals for demo
+  };
+
   // Start navigation route
   const startRoute = (target: any) => {
     if (!userLocation) {
@@ -309,10 +388,47 @@ export function InteractiveMap() {
       const distanceKm = distance > 1000 ? `${(distance/1000).toFixed(1)} km` : `${Math.round(distance)} m`;
       const timeMin = Math.round(time/60);
       
+      // Extract turn-by-turn instructions
+      const instructions = route.instructions.map((instruction: any) => {
+        const direction = formatDirection(instruction.type, language);
+        const distance = instruction.distance > 1000 ? 
+          `${(instruction.distance/1000).toFixed(1)} kilometrov` : 
+          `${Math.round(instruction.distance)} metrov`;
+        
+        if (language === 'sl') {
+          return `${direction} in nadaljujte ${distance}`;
+        } else if (language === 'en') {
+          return `${direction} and continue for ${distance}`;
+        } else {
+          return `${direction} und ${distance} weiterfahren`;
+        }
+      });
+      
+      setCurrentInstructions(instructions);
+      setIsNavigating(true);
+      
+      // Announce route start
+      const startMessage = language === 'sl' 
+        ? `Navigacija začeta. Razdalja ${distanceKm}, čas ${timeMin} minut`
+        : language === 'en'
+        ? `Navigation started. Distance ${distanceKm}, time ${timeMin} minutes`
+        : `Navigation gestartet. Entfernung ${distanceKm}, Zeit ${timeMin} Minuten`;
+      
+      speakInstruction(startMessage);
+      
+      // Speak first instruction after a delay
+      setTimeout(() => {
+        if (instructions.length > 0) {
+          speakInstruction(instructions[0]);
+          // Start the instruction cycling for demo
+          checkLocationForInstructions();
+        }
+      }, 3000);
+      
       alert(t(
-        `Razdalja: ${distanceKm}\nOcenjeni čas: ${timeMin} min`,
-        `Distance: ${distanceKm}\nEstimated time: ${timeMin} min`,
-        `Entfernung: ${distanceKm}\nGeschätzte Zeit: ${timeMin} min`
+        `🧭 Navigacija začeta!\nRazdalja: ${distanceKm}\nOcenjeni čas: ${timeMin} min\n\nGlasovno vodništvo je aktivirano.`,
+        `🧭 Navigation started!\nDistance: ${distanceKm}\nEstimated time: ${timeMin} min\n\nVoice guidance is active.`,
+        `🧭 Navigation gestartet!\nEntfernung: ${distanceKm}\nGeschätzte Zeit: ${timeMin} min\n\nSprachführung ist aktiv.`
       ));
     });
     
@@ -373,9 +489,67 @@ export function InteractiveMap() {
               <Navigation className="h-4 w-4 mr-2" />
               {t("Moja lokacija", "My location", "Mein Standort")}
             </Button>
+            
+            <Button 
+              onClick={() => setVoiceEnabled(!voiceEnabled)}
+              variant="outline"
+              className={voiceEnabled ? "bg-green-50 hover:bg-green-100" : "bg-gray-50 hover:bg-gray-100"}
+            >
+              {voiceEnabled ? "🔊" : "🔇"} {t("Glas", "Voice", "Stimme")}
+            </Button>
+            
+            {isNavigating && (
+              <Button 
+                onClick={() => {
+                  setIsNavigating(false);
+                  if (routingControl && mapInstance) {
+                    mapInstance.removeControl(routingControl);
+                    setRoutingControl(null);
+                  }
+                  window.speechSynthesis.cancel();
+                }}
+                variant="destructive"
+              >
+                {t("Ustavi navigacijo", "Stop navigation", "Navigation stoppen")}
+              </Button>
+            )}
           </div>
         </div>
         
+        {/* Navigation Instructions Panel */}
+        {isNavigating && currentInstructions.length > 0 && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="font-semibold text-blue-800 flex items-center">
+                🧭 {t("Navigacijska navodila", "Navigation Instructions", "Navigationsanweisungen")}
+              </h3>
+              <Button 
+                size="sm" 
+                variant="outline"
+                onClick={() => {
+                  if (currentInstructions.length > 0) {
+                    speakInstruction(currentInstructions[0]);
+                  }
+                }}
+              >
+                🔊 {t("Ponovi", "Repeat", "Wiederholen")}
+              </Button>
+            </div>
+            <div className="space-y-2 max-h-32 overflow-y-auto">
+              {currentInstructions.slice(0, 3).map((instruction, index) => (
+                <div 
+                  key={index} 
+                  className={`p-2 rounded text-sm ${
+                    index === 0 ? 'bg-blue-100 font-medium' : 'bg-white'
+                  }`}
+                >
+                  <span className="text-blue-600 font-bold">{index + 1}.</span> {instruction}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Search Results */}
         {searchResults.length > 0 && (
           <div className="bg-white border rounded-lg p-4 max-h-40 overflow-y-auto">
