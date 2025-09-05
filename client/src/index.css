@@ -98,4 +98,49 @@
     transform: translateY(-4px);
     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   }
+
+  /* Marker clustering styles */
+  .custom-marker-cluster {
+    background: transparent;
+    border: none;
+  }
+
+  .cluster-icon {
+    background: #ff6b6b;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+  }
+
+  .cluster-icon:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+
+  .cluster-small {
+    background: #4ecdc4;
+  }
+
+  .cluster-medium {
+    background: #45b7d1;
+  }
+
+  .cluster-large {
+    background: #f39c12;
+  }
+
+  /* Leaflet popup image styling */
+  .leaflet-popup-content img {
+    width: 100% !important;
+    max-width: 200px !important;
+    border-radius: 8px !important;
+    margin-bottom: 8px !important;
+  }
 }

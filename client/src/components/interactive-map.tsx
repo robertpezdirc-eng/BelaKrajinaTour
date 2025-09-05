@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MapContainer, TileLayer, Marker, Popup, ScaleControl } from 'react-leaflet';
+import MarkerClusterGroup from 'react-leaflet-cluster';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Button } from "@/components/ui/button";
@@ -231,8 +232,24 @@ export function InteractiveMap() {
           />
           <ScaleControl imperial={false} position="bottomright" />
           
-          {/* Render filtered locations */}
-          {filteredLocations.map((location, idx) => {
+          {/* Marker Clustering Group */}
+          <MarkerClusterGroup
+            chunkedLoading
+            iconCreateFunction={(cluster: any) => {
+              const count = cluster.getChildCount();
+              let size = 'small';
+              if (count >= 10) size = 'large';
+              else if (count >= 5) size = 'medium';
+              
+              return L.divIcon({
+                html: `<div class="cluster-icon cluster-${size}">${count}</div>`,
+                className: 'custom-marker-cluster',
+                iconSize: [40, 40]
+              });
+            }}
+          >
+            {/* Render filtered locations */}
+            {filteredLocations.map((location, idx) => {
             const description = language === "sl" ? location.description_sl :
                              language === "de" ? location.description_de :
                              location.description_en;
@@ -248,68 +265,69 @@ export function InteractiveMap() {
                             language === "de" ? typeTranslations[location.type].de :
                             typeTranslations[location.type].en;
 
-            return (
+              return (
+                <Marker 
+                  key={`${location.name}-${idx}`} 
+                  position={[location.lat, location.lng] as [number, number]} 
+                  icon={icons[location.type]}
+                >
+                  <Popup>
+                    <div className="max-w-xs text-center p-2">
+                      {location.image && (
+                        <img 
+                          src={location.image} 
+                          alt={location.name}
+                          className="w-full max-w-[200px] h-32 object-cover rounded-lg mb-3 shadow-sm"
+                          loading="lazy"
+                        />
+                      )}
+                      <div className="font-bold text-base mb-2 text-gray-800">{location.name}</div>
+                      {description && (
+                        <div className="text-sm text-gray-600 mb-3 leading-relaxed">{description}</div>
+                      )}
+                      {location.link && (
+                        <div className="mb-3">
+                          <a 
+                            href={location.link} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="inline-block px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-blue-600 transition-colors"
+                          >
+                            {t("Več informacij", "More info", "Mehr Infos")}
+                          </a>
+                        </div>
+                      )}
+                      <div className="inline-block px-3 py-1 bg-green-500 text-white text-sm rounded capitalize shadow-sm">
+                        {typeText}
+                      </div>
+                    </div>
+                  </Popup>
+                </Marker>
+              );
+            })}
+
+            {/* Render attractions if available */}
+            {attractions?.map((attraction, idx) => (
               <Marker 
-                key={`${location.name}-${idx}`} 
-                position={[location.lat, location.lng] as [number, number]} 
-                icon={icons[location.type]}
+                key={`attraction-${idx}`} 
+                position={[attraction.latitude, attraction.longitude] as [number, number]}
+                icon={icons.narava}
               >
                 <Popup>
                   <div className="max-w-xs text-center p-2">
-                    {location.image && (
-                      <img 
-                        src={location.image} 
-                        alt={location.name}
-                        className="w-full h-32 object-cover rounded mb-3 shadow-sm"
-                        loading="lazy"
-                      />
-                    )}
-                    <div className="font-bold text-base mb-2 text-gray-800">{location.name}</div>
-                    {description && (
-                      <div className="text-sm text-gray-600 mb-3 leading-relaxed">{description}</div>
-                    )}
-                    {location.link && (
-                      <div className="mb-3">
-                        <a 
-                          href={location.link} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="inline-block px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-blue-600 transition-colors"
-                        >
-                          {t("Več informacij", "More info", "Mehr Infos")}
-                        </a>
-                      </div>
-                    )}
-                    <div className="inline-block px-3 py-1 bg-green-500 text-white text-sm rounded capitalize shadow-sm">
-                      {typeText}
+                    <div className="font-bold text-base mb-2 text-gray-800">
+                      {language === "sl" ? attraction.name_sl : 
+                       language === "de" ? attraction.name_de : attraction.name_en}
+                    </div>
+                    <div className="text-sm text-gray-600 leading-relaxed">
+                      {language === "sl" ? attraction.description_sl : 
+                       language === "de" ? attraction.description_de : attraction.description_en}
                     </div>
                   </div>
                 </Popup>
               </Marker>
-            );
-          })}
-
-          {/* Render attractions if available */}
-          {attractions?.map((attraction, idx) => (
-            <Marker 
-              key={`attraction-${idx}`} 
-              position={[attraction.latitude, attraction.longitude] as [number, number]}
-              icon={icons.narava}
-            >
-              <Popup>
-                <div className="max-w-xs">
-                  <div className="font-bold text-sm mb-1">
-                    {language === "sl" ? attraction.name_sl : 
-                     language === "de" ? attraction.name_de : attraction.name_en}
-                  </div>
-                  <div className="text-xs text-gray-600">
-                    {language === "sl" ? attraction.description_sl : 
-                     language === "de" ? attraction.description_de : attraction.description_en}
-                  </div>
-                </div>
-              </Popup>
-            </Marker>
-          ))}
+            ))}
+          </MarkerClusterGroup>
         </MapContainer>
       </div>
       
