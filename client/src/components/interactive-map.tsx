@@ -1,5 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Search, MapPin, Utensils, Tent, TreePine } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import type { Attraction } from "@shared/schema";
 
@@ -12,7 +15,11 @@ declare global {
 export function InteractiveMap() {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
+  const markersRef = useRef<any[]>([]);
   const { t, language } = useLanguage();
+  
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeFilter, setActiveFilter] = useState("all");
 
   const { data: attractions } = useQuery<Attraction[]>({
     queryKey: ["/api/attractions"],
@@ -47,7 +54,7 @@ export function InteractiveMap() {
     if (mapInstanceRef.current && (attractions || pois)) {
       updateMarkers();
     }
-  }, [attractions, pois, language]);
+  }, [attractions, pois, language, activeFilter]);
 
   const initializeMap = () => {
     if (!mapRef.current || !window.L) return;
@@ -67,14 +74,20 @@ export function InteractiveMap() {
     if (!mapInstanceRef.current || !window.L) return;
 
     // Clear existing markers
-    mapInstanceRef.current.eachLayer((layer: any) => {
-      if (layer.options && layer.options.alt === "Marker") {
-        mapInstanceRef.current.removeLayer(layer);
-      }
+    markersRef.current.forEach(marker => {
+      mapInstanceRef.current.removeLayer(marker);
     });
+    markersRef.current = [];
 
-    // Add attraction markers
+    // Filter and add attraction markers
     attractions?.forEach((attraction) => {
+      // Apply filter
+      if (activeFilter !== "all") {
+        if (activeFilter === "camp" && attraction.category !== "nature") return;
+        if (activeFilter === "restaurant" && attraction.category !== "culture") return;
+        if (activeFilter === "activity" && attraction.category !== "adventure") return;
+      }
+
       const marker = window.L.marker([attraction.latitude, attraction.longitude])
         .addTo(mapInstanceRef.current);
 
@@ -98,10 +111,29 @@ export function InteractiveMap() {
           ">${attraction.category}</span>
         </div>
       `);
+
+      // Store marker with metadata for search
+      marker._metadata = {
+        name_sl: attraction.name_sl,
+        name_en: attraction.name_en,
+        name_de: attraction.name_de,
+        category: attraction.category,
+        type: 'attraction'
+      };
+
+      markersRef.current.push(marker);
     });
 
     // Add POI markers with different icons
-    pois?.forEach((poi: any) => {
+    if (pois && Array.isArray(pois)) {
+      pois.forEach((poi: any) => {
+      // Apply filter
+      if (activeFilter !== "all") {
+        if (activeFilter === "camp" && !["camping", "rv_stop"].includes(poi.type)) return;
+        if (activeFilter === "restaurant" && poi.type !== "restaurant") return;
+        if (activeFilter === "activity" && !["wc", "parking", "gas_station"].includes(poi.type)) return;
+      }
+
       const iconMap: any = {
         wc: "🚻",
         parking: "🅿️", 
@@ -150,6 +182,62 @@ export function InteractiveMap() {
           ">${poi.type.replace('_', ' ')}</span>
         </div>
       `);
+
+      // Store marker with metadata for search
+      marker._metadata = {
+        name_sl: poi.name_sl,
+        name_en: poi.name_en,
+        name_de: poi.name_de,
+        type: poi.type
+      };
+
+      markersRef.current.push(marker);
+      });
+    }
+  };
+
+  const handleSearch = () => {
+    if (!searchQuery.trim()) return;
+
+    const query = searchQuery.toLowerCase();
+    let foundMarker: any = null;
+
+    // Search through markers
+    markersRef.current.forEach((marker: any) => {
+      const metadata = marker._metadata;
+      if (metadata) {
+        const nameMatch = metadata.name_sl?.toLowerCase().includes(query) ||
+                         metadata.name_en?.toLowerCase().includes(query) ||
+                         metadata.name_de?.toLowerCase().includes(query);
+        const categoryMatch = metadata.category?.toLowerCase().includes(query);
+        const typeMatch = metadata.type?.toLowerCase().includes(query);
+
+        if (nameMatch || categoryMatch || typeMatch) {
+          if (!foundMarker) foundMarker = marker;
+          // Highlight marker
+          marker.setOpacity(1);
+          if (marker.setIcon) {
+            // For regular markers, make them bounce
+            marker.bounce && marker.bounce();
+          }
+        } else {
+          // Dim other markers
+          marker.setOpacity(0.3);
+        }
+      }
+    });
+
+    // Pan to first found marker
+    if (foundMarker) {
+      mapInstanceRef.current.setView(foundMarker.getLatLng(), 14);
+      foundMarker.openPopup();
+    }
+  };
+
+  const resetSearch = () => {
+    setSearchQuery("");
+    markersRef.current.forEach((marker: any) => {
+      marker.setOpacity(1);
     });
   };
 
@@ -158,14 +246,79 @@ export function InteractiveMap() {
       <div className="container mx-auto px-4">
         <div className="text-center mb-8">
           <h2 className="font-serif text-3xl font-semibold mb-4">
-            {t("Interaktivni zemljevid", "Interactive Map")}
+            {t("Interaktivni zemljevid", "Interactive Map", "Interaktive Karte")}
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             {t(
-              "Kliknite na označbe za več informacij o posameznih točkah zanimanja",
-              "Click on markers for more information about points of interest"
+              "Poiščite in raziščite lokacije ter aktivnosti v Beli krajini",
+              "Search and explore locations and activities in White Carniola",
+              "Suchen und erkunden Sie Orte und Aktivitäten in Weißkrain"
             )}
           </p>
+        </div>
+
+        {/* Search Bar */}
+        <div className="flex gap-4 mb-6 max-w-xl mx-auto">
+          <div className="flex-1 relative">
+            <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder={t("Iskanje lokacij...", "Search locations...", "Standorte suchen...")}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+              data-testid="map-search-input"
+              onKeyPress={(e) => e.key === "Enter" && handleSearch()}
+            />
+          </div>
+          <Button onClick={handleSearch} data-testid="map-search-button">
+            <Search className="w-4 h-4" />
+          </Button>
+          {searchQuery && (
+            <Button variant="outline" onClick={resetSearch} data-testid="map-reset-search">
+              {t("Resetiraj", "Reset", "Zurücksetzen")}
+            </Button>
+          )}
+        </div>
+
+        {/* Category Filters */}
+        <div className="flex flex-wrap justify-center gap-3 mb-8">
+          <Button
+            variant={activeFilter === "all" ? "default" : "outline"}
+            onClick={() => setActiveFilter("all")}
+            className="flex items-center gap-2"
+            data-testid="filter-all"
+          >
+            <MapPin className="w-4 h-4" />
+            {t("Vse", "All", "Alle")}
+          </Button>
+          <Button
+            variant={activeFilter === "camp" ? "default" : "outline"}
+            onClick={() => setActiveFilter("camp")}
+            className="flex items-center gap-2"
+            data-testid="filter-camps"
+          >
+            <Tent className="w-4 h-4" />
+            {t("Kampi", "Camps", "Camps")}
+          </Button>
+          <Button
+            variant={activeFilter === "restaurant" ? "default" : "outline"}
+            onClick={() => setActiveFilter("restaurant")}
+            className="flex items-center gap-2"
+            data-testid="filter-restaurants"
+          >
+            <Utensils className="w-4 h-4" />
+            {t("Restavracije", "Restaurants", "Restaurants")}
+          </Button>
+          <Button
+            variant={activeFilter === "activity" ? "default" : "outline"}
+            onClick={() => setActiveFilter("activity")}
+            className="flex items-center gap-2"
+            data-testid="filter-activities"
+          >
+            <TreePine className="w-4 h-4" />
+            {t("Aktivnosti", "Activities", "Aktivitäten")}
+          </Button>
         </div>
 
         <div className="bg-card rounded-xl shadow-lg overflow-hidden">
@@ -173,6 +326,7 @@ export function InteractiveMap() {
             ref={mapRef}
             className="map-container"
             data-testid="interactive-map"
+            style={{ height: "500px", width: "100%" }}
           />
         </div>
       </div>

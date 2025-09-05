@@ -16,6 +16,10 @@ import { EventCalendar } from "@/components/event-calendar";
 import { AiGuide } from "@/components/ai-guide";
 import { SustainabilityPanel } from "@/components/sustainability-panel";
 import { ReservationForm } from "@/components/reservation-form";
+import { PhotoGallery } from "@/components/photo-gallery";
+import { ContactSos } from "@/components/contact-sos";
+import { WeatherWidget } from "@/components/weather-widget";
+import { SocialSharing } from "@/components/social-sharing";
 import { useToast } from "@/hooks/use-toast";
 import type { Attraction, Activity, Cuisine, Accommodation } from "@shared/schema";
 
@@ -245,8 +249,21 @@ export default function Home() {
       {/* Filter Bar */}
       <FilterBar activeFilter={activeFilter} onFilterChange={setActiveFilter} />
 
-      {/* Interactive Map */}
-      <InteractiveMap />
+      {/* Interactive Map with Weather Widget */}
+      <section className="py-12 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <div className="lg:col-span-3">
+              <InteractiveMap />
+            </div>
+            <div className="lg:col-span-1">
+              <div className="sticky top-4">
+                <WeatherWidget />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Attractions Section */}
       <section id="attractions" className="py-16">
@@ -341,6 +358,12 @@ export default function Home() {
       {/* Sustainability Panel */}
       <SustainabilityPanel />
 
+      {/* Photo Gallery */}
+      <PhotoGallery />
+
+      {/* Contact & SOS Information */}
+      <ContactSos />
+
       {/* Reservation Form Modal */}
       {showReservationForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
@@ -350,50 +373,8 @@ export default function Home() {
         </div>
       )}
 
-      {/* Social Share Section */}
-      <section className="py-16 bg-primary text-primary-foreground">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="font-serif text-3xl font-semibold mb-4">
-            {t("Delite svoje doživetje", "Share Your Experience")}
-          </h2>
-          <p className="text-primary-foreground/90 mb-8">
-            {t(
-              "Pokažite prijateljem najljubše trenutke iz Bele krajine",
-              "Show friends your favorite moments from White Carniola"
-            )}
-          </p>
-
-          <div className="flex justify-center space-x-4">
-            <Button
-              variant="ghost"
-              size="lg"
-              className="bg-white/10 hover:bg-white/20 text-white"
-              onClick={() => handleSocialShare("facebook")}
-              data-testid="share-facebook"
-            >
-              <Facebook className="w-6 h-6" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="lg"
-              className="bg-white/10 hover:bg-white/20 text-white"
-              onClick={() => handleSocialShare("instagram")}
-              data-testid="share-instagram"
-            >
-              <Instagram className="w-6 h-6" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="lg"
-              className="bg-white/10 hover:bg-white/20 text-white"
-              onClick={() => handleSocialShare("twitter")}
-              data-testid="share-twitter"
-            >
-              <Twitter className="w-6 h-6" />
-            </Button>
-          </div>
-        </div>
-      </section>
+      {/* Social Sharing */}
+      <SocialSharing />
 
       {/* Newsletter Section */}
       <section className="py-16 bg-card">
