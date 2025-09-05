@@ -221,6 +221,19 @@
     "description_de": "Camp bei Thermen mit Thermalwasser und Wellness"
   },
   {
+    "name": "Kamp Krasinec",
+    "type": "kamp",
+    "lat": 45.5800,
+    "lng": 15.3100,
+    "image": "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?ixlib=rb-4.0.3&w=400",
+    "alt_sl": "Kamp Krasinec ob reki Kolpi",
+    "alt_en": "Camp Krasinec by Kolpa River",
+    "alt_de": "Camp Krasinec am Kolpa-Fluss",
+    "description_sl": "Družinski kamp v idilični vasi Krasinec ob reki Kolpi",
+    "description_en": "Family camp in the idyllic village of Krasinec by the Kolpa River",
+    "description_de": "Familiencamp im idyllischen Dorf Krasinec am Kolpa-Fluss"
+  },
+  {
     "name": "Sotořišče Rožice",
     "type": "narava",
     "lat": 45.5800,
