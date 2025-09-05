@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bela krajina - Zemljevid</title>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <style>
+        body { margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        #map { height: 100vh; width: 100vw; background: #e6f3ff; }
+        .status {
+            position: fixed; top: 10px; left: 10px;
+            background: rgba(255,255,255,0.9); padding: 5px 10px;
+            border-radius: 4px; font-size: 14px; font-weight: bold;
+            z-index: 10000; border: 2px solid #333;
+        }
+        .success { background: rgba(0,255,0,0.8); color: white; border-color: green; }
+    </style>
+</head>
+<body>
+    <div id="status" class="status">🔄 Loading...</div>
+    <div id="map"></div>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const statusEl = document.getElementById('status');
+        
+        function updateStatus(message, success = false) {
+            statusEl.textContent = message;
+            if (success) statusEl.className = 'status success';
+            console.log('[MAP]', message);
+        }
+        
+        try {
+            updateStatus('🗺️ Creating map...');
+            
+            if (typeof L === 'undefined') {
+                throw new Error('Leaflet not loaded');
+            }
+            
+            const map = L.map('map').setView([45.5830, 15.1330], 11);
+            
+            updateStatus('🌍 Adding OpenStreetMap...');
+            
+            const tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 18
+            });
+            
+            let loadedTiles = 0;
+            
+            tileLayer.on('tileload', function() {
+                loadedTiles++;
+                if (loadedTiles >= 5) {
+                    updateStatus('✅ Map works!', true);
+                    setTimeout(() => statusEl.style.display = 'none', 2000);
+                }
+            });
+            
+            tileLayer.on('tileerror', function(e) {
+                console.error('Tile error:', e);
+                updateStatus('⚠️ Slow connection but working', true);
+            });
+            
+            tileLayer.addTo(map);
+            
+            updateStatus('📍 Adding tourist locations...');
+            
+            const locations = [
+                {
+                    name: "🏰 Metliški grad",
+                    coords: [45.5611, 15.2286], 
+                    desc: "Historic castle in Metlika from 13th century"
+                },
+                {
+                    name: "🏕️ Kamp Bela krajina",
+                    coords: [45.5640, 15.1600],
+                    desc: "Family camping by crystal clear Kolpa river"
+                },
+                {
+                    name: "🍴 Restavracija Kolpa", 
+                    coords: [45.5772, 15.1234],
+                    desc: "Traditional White Carniola cuisine"
+                },
+                {
+                    name: "🌳 Park Vinica",
+                    coords: [45.5230, 15.1350],
+                    desc: "Landscape park for walks and picnics by Kolpa"
+                }
+            ];
+            
+            locations.forEach((loc, i) => {
+                const marker = L.marker(loc.coords).addTo(map);
+                marker.bindPopup(`
+                    <div style="text-align: center; min-width: 200px;">
+                        <h3 style="margin: 10px 0; color: #2c5530; font-size: 16px;">${loc.name}</h3>
+                        <p style="margin: 8px 0; color: #666; font-size: 14px; line-height: 1.4;">${loc.desc}</p>
+                        <small style="color: #999;">GPS: ${loc.coords[0].toFixed(4)}, ${loc.coords[1].toFixed(4)}</small>
+                    </div>
+                `);
+                console.log(`✅ Marker ${i+1}: ${loc.name} at [${loc.coords[0]}, ${loc.coords[1]}]`);
+            });
+            
+            L.control.scale({imperial: false, position: 'bottomright'}).addTo(map);
+            
+            updateStatus('🎯 Complete - 4 tourist locations!', true);
+            
+            // Timeout fallback
+            setTimeout(() => {
+                if (loadedTiles < 3) {
+                    updateStatus('⚠️ Slow internet, but map should work', true);
+                }
+            }, 15000);
+            
+        } catch (error) {
+            console.error('CRITICAL ERROR:', error);
+            updateStatus('❌ ERROR: ' + error.message);
+        }
+    </script>
+</body>
+</html>
