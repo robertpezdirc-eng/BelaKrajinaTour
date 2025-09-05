@@ -1,0 +1,103 @@
+🏞️ Narava
+
+Ikona: 🌲 (drevo)
+
+Opis: Slovenija je dežela, kjer se stikajo alpski, panonski in mediteranski svet, kar omogoča pestro naravno dediščino. 
+I feel Slovenia
+
+Primer lokacije: Triglavski narodni park – največji in najstarejši narodni park v Sloveniji, ki ponuja številne pohodniške poti in neokrnjeno naravo.
+
+🏛️ Kultura
+
+Ikona: 🏰 (grad)
+
+Opis: Slovenija se ponaša z bogato kulturno dediščino, ki vključuje številne gradove, cerkve in muzeje. 
+I feel Slovenia
+
+Primer lokacije: Ljubljana – glavno mesto Slovenije, ki združuje zgodovinske spomenike, umetniške galerije in kulturne prireditve.
+
+🧗 Avantura
+
+Ikona: 🧗 (plezanje)
+
+Opis: Slovenija ponuja širok spekter avanturističnih aktivnosti, od pohodništva in kolesarjenja do adrenalinskih športov. 
+Wander The Map
+
+Primer lokacije: Soča dolina – priljubljena destinacija za rafting, kajak, kanjoning in pohodništvo.
+
+🍽️ Kulinarika
+
+Ikona: 🍷 (kozarec vina)
+
+Opis: Slovenska kulinarika je raznolika in temelji na svežih lokalnih sestavinah ter tradiciji. 
+Travel + Leisure
+
+Primer lokacije: Goriška Brda – vinorodna regija, znana po vrhunskih vinih in kulinaričnih doživetjih.
+
+🛏️ Prenočišča
+
+Ikona: 🏨 (hotel)
+
+Opis: Slovenija ponuja širok spekter nastanitev, od luksuznih hotelov do prijaznih turističnih kmetij. 
+I feel Slovenia
+
+Primer lokacije: Jezersko – idilična dolina, kjer se nahajajo ekološke turistične kmetije in glamping nastanitve. 
+The Guardian
+
+Če želiš, lahko pripravim tudi interaktivni zemljevid z markerji za vsako kategorijo, kjer bo ob kliku na marker prikazan opis in povezava do več informacij. Želiš, da to pripravim?
+
+You said:
+o belikrajini naj bo vse kaj spada pod ikone od narave do prenocisc kulinarike 
+ChatGPT said:
+
+Seveda! Za turistično aplikacijo Bele krajine bomo pripravili celovito vsebino, ki bo zajemala vse ključne kategorije: Narava, Kultura, Avantura, Kulinarika in Prenočišča. Vsaka kategorija bo vsebovala ustrezne ikone, opise in primerne lokacije z informacijami.
+
+🌿 Narava
+
+Ikona: 🌲
+
+Opis: Bela krajina se ponaša z neokrnjeno naravo, ki vključuje številne naravne znamenitosti, kot so izviri, kraški pojavi in zaščitene živalske vrste.
+
+Primer lokacije:
+
+Izvir Krupa: Eden najlepših kraških izvirov v Sloveniji, znan po svoji modro-zeleni vodi in bogatem rastlinskem svetu.
+
+🏰 Kultura
+
+Ikona: 🏛️
+
+Opis: Bela krajina je bogata s kulturno dediščino, ki vključuje številne muzeje, galerije in spomenike.
+
+Primer lokacije:
+
+Muzej Bela krajina: Ponuja vpogled v zgodovino in tradicijo tega območja ter ohranja dediščino preteklih generacij.
+
+🧗 Avantura
+
+Ikona: 🚣
+
+Opis: Za ljubitelje adrenalinskih doživetij Bela krajina ponuja številne aktivnosti, kot so rafting, pohodništvo in kolesarjenje.
+
+Primer lokacije:
+
+Rafting na Kolpi: Pustolovščina po reki Kolpi, ki ponuja edinstven pogled na naravo in možnost za sprostitev.
+
+🍷 Kulinarika
+
+Ikona: 🍽️
+
+Opis: Kulinarika Bele krajine je prepletena z lokalnimi okusi, vključno z značilnimi jedmi in vini.
+
+Primer lokacije:
+
+Vinska klet Metlika: Ponuja degustacije lokalnih vin in vpogled v tradicijo vinogradništva v tem območju.
+
+🛏️ Prenočišča
+
+Ikona: 🏨
+
+Opis: Bela krajina ponuja različne možnosti nastanitve, od turističnih kmetij do luksuznih hotelov.
+
+Primer lokacije:
+
+Hotel Bela krajina: Nudi udobne sobe, wellness storitve in je idealno izhodišče za raziskovanje regije.

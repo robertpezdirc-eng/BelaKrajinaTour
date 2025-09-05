@@ -1,0 +1,85 @@
+// client/src/components/location-list.tsx
+
+import React, { useState } from "react";
+
+// JSON podatki za Bele krajino (primer, lahko vstaviš vse 18 lokacij)
+const lokacije = [
+  {
+    ime: "Krajinski park Kolpa",
+    tip: "narava",
+    opis: "Park ob reki Kolpi z možnostjo sprehodov, piknikov in opazovanja ptic.",
+    naslov: "Kolpa, 8330 Metlika",
+    gps: { lat: 45.5830, lng: 15.2200 },
+    ikona: "https://www.flaticon.com/free-icon/tree_427953"
+  },
+  {
+    ime: "Metliški grad",
+    tip: "kultura",
+    opis: "Grad z muzejem in razstavami, pomemben za zgodovino regije.",
+    naslov: "Metlika 12, 8330 Metlika",
+    gps: { lat: 45.5710, lng: 15.2225 },
+    ikona: "https://www.flaticon.com/free-icon/castle_414952"
+  },
+  {
+    ime: "Hotel Bela krajina",
+    tip: "prenočišče",
+    opis: "Nudi udobne sobe, wellness storitve in je idealno izhodišče za raziskovanje regije.",
+    naslov: "Trg svobode 1, 8330 Metlika",
+    telefon: "+386 7 304 12 00",
+    ikona: "https://www.flaticon.com/free-icon/bed_415040"
+  }
+  // ...dodaj ostale lokacije
+];
+
+const kategorije = ["vse", "narava", "kultura", "avantura", "kulinarika", "prenočišče"];
+
+export default function LocationList() {
+  const [filter, setFilter] = useState("vse");
+
+  // Filtriranje po kategoriji
+  const filtriraneLokacije =
+    filter === "vse"
+      ? lokacije
+      : lokacije.filter((lok) => lok.tip === filter);
+
+  return (
+    <div className="p-4 max-w-xl mx-auto">
+      {/* Filter */}
+      <div className="flex gap-2 mb-4">
+        {kategorije.map((kat) => (
+          <button
+            key={kat}
+            onClick={() => setFilter(kat)}
+            className={`px-3 py-1 rounded ${
+              filter === kat ? "bg-blue-500 text-white" : "bg-gray-200 text-gray-700"
+            }`}
+          >
+            {kat.charAt(0).toUpperCase() + kat.slice(1)}
+          </button>
+        ))}
+      </div>
+
+      {/* Seznam kartic */}
+      <div className="flex flex-col gap-4">
+        {filtriraneLokacije.map((lok, idx) => (
+          <div
+            key={idx}
+            className="flex gap-4 p-4 border rounded shadow hover:shadow-md transition"
+          >
+            {/* Ikona */}
+            <img src={lok.ikona} alt={lok.tip} className="w-12 h-12" />
+
+            {/* Info */}
+            <div>
+              <h2 className="font-bold text-lg">{lok.ime}</h2>
+              <p className="text-sm text-gray-600">Tip: {lok.tip}</p>
+              <p className="text-sm">{lok.naslov}</p>
+              {lok.telefon && <p className="text-sm">Tel: {lok.telefon}</p>}
+              <p className="mt-1 text-gray-700">{lok.opis}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

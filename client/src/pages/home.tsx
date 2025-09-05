@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -181,6 +182,20 @@ export default function Home() {
               >
                 {t("Prenočišča", "Stay")}
               </button>
+              <Link 
+                to="/locations"
+                className="text-muted-foreground hover:text-foreground transition-colors font-medium"
+                data-testid="nav-locations"
+              >
+                📍 {t("Vse lokacije", "All Locations")}
+              </Link>
+              <Link 
+                to="/ai-gps"
+                className="text-muted-foreground hover:text-foreground transition-colors font-medium"
+                data-testid="nav-ai-gps"
+              >
+                🤖 {t("AI GPS", "AI GPS")}
+              </Link>
               <button
                 onClick={() => scrollToSection("events")}
                 className="text-muted-foreground hover:text-foreground transition-colors"

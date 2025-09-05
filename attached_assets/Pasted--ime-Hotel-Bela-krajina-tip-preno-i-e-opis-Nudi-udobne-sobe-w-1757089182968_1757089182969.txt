@@ -1,0 +1,138 @@
+[
+  {
+    "ime": "Hotel Bela krajina",
+    "tip": "prenočišče",
+    "opis": "Nudi udobne sobe, wellness storitve in je idealno izhodišče za raziskovanje regije.",
+    "naslov": "Trg svobode 1, 8330 Metlika",
+    "gps": { "lat": 45.5700, "lng": 15.2220 },
+    "telefon": "+386 7 304 12 00"
+  },
+  {
+    "ime": "Apartmaji ob Kolpi",
+    "tip": "prenočišče",
+    "opis": "Zasebni apartmaji z opremo za daljše bivanje in razgledom na reko.",
+    "naslov": "Obrežna ulica 12, 8332 Adlešiči",
+    "gps": { "lat": 45.6020, "lng": 15.2890 },
+    "telefon": "+386 31 765 432"
+  },
+  {
+    "ime": "Sobe v Metliki",
+    "tip": "prenočišče",
+    "opis": "Prijetne sobe z zajtrkom, primerne za krajše bivanje.",
+    "naslov": "Ulica 15. maja 7, 8330 Metlika",
+    "gps": { "lat": 45.5705, "lng": 15.2215 },
+    "telefon": "+386 7 304 15 20"
+  },
+  {
+    "ime": "Kmetija pri Kolpi",
+    "tip": "prenočišče",
+    "opis": "Domača hrana, stik z naravo in tradicionalno doživetje.",
+    "naslov": "Griblje 25D, 8332 Adlešiči",
+    "gps": { "lat": 45.5980, "lng": 15.2750 },
+    "telefon": "+386 41 123 456"
+  },
+  {
+    "ime": "Glamping pri Kolpi",
+    "tip": "prenočišče",
+    "opis": "Luksuzni šotori ob reki Kolpi, ki ponujajo edinstveno izkušnjo bivanja v naravi.",
+    "naslov": "Kamp Kolpa, 8332 Podzemelj",
+    "gps": { "lat": 45.6035, "lng": 15.2900 },
+    "telefon": "+386 41 987 654"
+  },
+  {
+    "ime": "Zidanice Belokranjske vinske poti",
+    "tip": "prenočišče",
+    "opis": "Tradicionalni kamniti objekti, pogosto z vinsko kletjo, primerni za degustacije in prenočevanje.",
+    "naslov": "Vinica 45, 8335 Vinica",
+    "gps": { "lat": 45.5740, "lng": 15.2300 },
+    "telefon": "+386 7 304 20 11"
+  },
+  {
+    "ime": "Tradicionalna hiša v Vinici",
+    "tip": "prenočišče",
+    "opis": "Starejša hiša z lokalnim pridihom, idealna za avtentično doživetje Bele krajine.",
+    "naslov": "Vinica 12, 8335 Vinica",
+    "gps": { "lat": 45.5610, "lng": 15.3120 },
+    "telefon": "+386 31 234 567"
+  },
+  {
+    "ime": "Krajinski park Kolpa",
+    "tip": "narava",
+    "opis": "Park ob reki Kolpi z možnostjo sprehodov, piknikov in opazovanja ptic.",
+    "naslov": "Kolpa, 8330 Metlika",
+    "gps": { "lat": 45.5830, "lng": 15.2200 }
+  },
+  {
+    "ime": "Divji potok",
+    "tip": "narava",
+    "opis": "Naravni rezervat z gozdovi, potoki in pešpoti za raziskovanje.",
+    "naslov": "Lahinja, 8332 Adlešiči",
+    "gps": { "lat": 45.5950, "lng": 15.2800 }
+  },
+  {
+    "ime": "Lahinja",
+    "tip": "narava",
+    "opis": "Reka z urejenimi sprehajalnimi potmi in možnostjo ribolova.",
+    "naslov": "Lahinja, 8332 Adlešiči",
+    "gps": { "lat": 45.5920, "lng": 15.2820 }
+  },
+  {
+    "ime": "Metliški grad",
+    "tip": "kultura",
+    "opis": "Grad z muzejem in razstavami, pomemben za zgodovino regije.",
+    "naslov": "Metlika 12, 8330 Metlika",
+    "gps": { "lat": 45.5710, "lng": 15.2225 }
+  },
+  {
+    "ime": "Grad Žužemberk",
+    "tip": "kultura",
+    "opis": "Zgodovinski grad z razgledom na okoliške vasi in reko Kolpo.",
+    "naslov": "Žužemberk 1, 8332 Žužemberk",
+    "gps": { "lat": 45.6200, "lng": 15.3000 }
+  },
+  {
+    "ime": "Grad Kostel",
+    "tip": "kultura",
+    "opis": "Stari grad na skalnem hribu, dostopen peš in z avtom.",
+    "naslov": "Kostel 2, 8333 Kostel",
+    "gps": { "lat": 45.6300, "lng": 15.3500 }
+  },
+  {
+    "ime": "Rafting na Kolpi",
+    "tip": "avantura",
+    "opis": "Možnost spustov po reki Kolpi, primerna za začetnike in izkušene.",
+    "naslov": "Kolpa, 8330 Metlika",
+    "gps": { "lat": 45.5820, "lng": 15.2250 }
+  },
+  {
+    "ime": "Jadralno padalstvo Metlika",
+    "tip": "avantura",
+    "opis": "Vzletišče za jadralne padalce z razgledom na reko Kolpo.",
+    "naslov": "Metlika 3, 8330 Metlika",
+    "gps": { "lat": 45.5730, "lng": 15.2230 }
+  },
+  {
+    "ime": "Okrepčevalnica Kolpa",
+    "tip": "kulinarika",
+    "opis": "Hitro prehranjevanje ob reki Kolpi s tradicionalnimi belokranjskimi jedmi.",
+    "naslov": "Obrežna ulica 5, 8332 Adlešiči",
+    "gps": { "lat": 45.6000, "lng": 15.2880 },
+    "telefon": "+386 41 567 890"
+  },
+  {
+    "ime": "Pivnica Metlika",
+    "tip": "kulinarika",
+    "opis": "Lokal s tradicionalno hrano in pijačo, priljubljen med domačini in turisti.",
+    "naslov": "Trg svobode 5, 8330 Metlika",
+    "gps": { "lat": 45.5715, "lng": 15.2230 },
+    "telefon": "+386 7 304 19 20"
+  },
+  {
+    "ime": "Pri Matetu",
+    "tip": "kulinarika",
+    "opis": "Restavracija z belokranjsko tradicionalno kulinariko in prijetnim ambientom.",
+    "naslov": "Obrežna ulica 7, 8332 Adlešiči",
+    "gps": { "lat": 45.6010, "lng": 15.2895 },
+    "telefon": "+386 41 678 901"
+  }
+]

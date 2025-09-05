@@ -1,0 +1,140 @@
+import { useState, useEffect } from "react";
+
+// 1. Baza lokacij (18 lokacij Bele krajine) – dodaj vse z GPS, opisom, tipom, prenocisca, kulinariko, parkirisca
+const lokacije = [
+  {
+    ime: "Metliški grad",
+    tip: "kultura",
+    opis: "Grad z muzejem in razstavami, pomemben za zgodovino regije.",
+    naslov: "Metlika 12, 8330 Metlika",
+    telefon: "+386 7 304 12 00",
+    gps: { lat: 45.5710, lng: 15.2225 },
+    cas_potovanja: { hoda: "10 min", kolo: "5 min", avto: "3 min" },
+    znamenitosti: "Razstave, muzejski eksponati, pogled na reko Kolpo",
+    parkirisce: true,
+    prenocisce: false,
+    cenik: "Vstopnina: 5 €"
+  },
+  {
+    ime: "Restavracija Kolpa",
+    tip: "kulinarika",
+    opis: "Restavracija ob reki Kolpi z lokalnimi specialitetami.",
+    naslov: "Kolpa 12, 8330 Metlika",
+    telefon: "+386 7 312 34 56",
+    gps: { lat: 45.5610, lng: 15.2050 },
+    cas_potovanja: { hoda: "12 min", kolo: "6 min", avto: "3 min" },
+    znamenitosti: "Pogled na reko Kolpo, bližina Metliškega gradu",
+    parkirisce: true,
+    prenocisce: false,
+    cenik: "Glavna jed: 10–15 €, Pijača: 2–5 €"
+  }
+  // dodaj vseh 18 lokacij...
+];
+
+export default function AIGPSGuide() {
+  const [ukaz, setUkaz] = useState("");
+  const [odgovor, setOdgovor] = useState("");
+  const [glasovniVmesnik, setGlasovniVmesnik] = useState<any>(null);
+  const [trenutnaPozicija, setTrenutnaPozicija] = useState<{lat:number,lng:number} | null>(null);
+
+  useEffect(() => {
+    // Inicializacija glasovnega prepoznavanja
+    const SpeechRecognition =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.lang = "sl-SI";
+    recognition.onresult = (event: any) => {
+      const zadnji = event.results.length - 1;
+      const text = event.results[zadnji][0].transcript;
+      setUkaz(text);
+      obdelajUkaz(text);
+    };
+    setGlasovniVmesnik(recognition);
+
+    // GPS sledenje
+    if (navigator.geolocation) {
+      navigator.geolocation.watchPosition((position) => {
+        const { latitude, longitude } = position.coords;
+        setTrenutnaPozicija({ lat: latitude, lng: longitude });
+        // ob vsakem premiku sproti pripoveduje zanimivosti
+        pripovedujZanimivosti({ lat: latitude, lng: longitude });
+      }, (err) => console.error(err), { enableHighAccuracy: true, maximumAge: 5000, timeout: 5000 });
+    }
+  }, []);
+
+  const zacetekGovora = () => { if (glasovniVmesnik) glasovniVmesnik.start(); };
+  const ustaviGovora = () => { if (glasovniVmesnik) glasovniVmesnik.stop(); };
+
+  const obdelajUkaz = (text: string) => {
+    // Najdi najbližjo lokacijo po imenu, tipu ali opisu
+    let najdene = lokacije.filter(lok =>
+      lok.ime.toLowerCase().includes(text.toLowerCase()) ||
+      lok.tip.toLowerCase().includes(text.toLowerCase()) ||
+      lok.opis.toLowerCase().includes(text.toLowerCase())
+    );
+
+    if (najdene.length === 0) {
+      setOdgovor("Žal, za to ni podatkov. Poskusi kaj drugega.");
+      govor("Žal, za to ni podatkov. Poskusi kaj drugega.");
+    } else {
+      const lok = najdene[0];
+      const odgovorTekst = `
+${lok.ime} (${lok.tip})
+Opis: ${lok.opis}
+Naslov: ${lok.naslov}
+Telefon: ${lok.telefon || "ni na voljo"}
+Čas potovanja: 🚶 ${lok.cas_potovanja.hoda} 🚲 ${lok.cas_potovanja.kolo} 🚗 ${lok.cas_potovanja.avto}
+Znamenitosti: ${lok.znamenitosti || "ni"}
+Parkirišče: ${lok.parkirisce ? "da" : "ne"}
+Prenočišče: ${lok.prenocisce ? "da" : "ne"}
+Cenik: ${lok.cenik || "ni"}
+      `;
+      setOdgovor(odgovorTekst);
+      govor(odgovorTekst);
+    }
+  };
+
+  const pripovedujZanimivosti = (pozicija: {lat:number,lng:number}) => {
+    // Preprosta logika: poišči lokacije v radiju 200 m in sproti pripoveduj
+    lokacije.forEach(lok => {
+      const d = razdalja(pozicija.lat, pozicija.lng, lok.gps.lat, lok.gps.lng);
+      if (d < 0.2) { // 200 m
+        const text = `Sedaj ste blizu ${lok.ime}. ${lok.opis}.`;
+        govor(text);
+      }
+    });
+  };
+
+  const razdalja = (lat1:number,lng1:number,lat2:number,lng2:number) => {
+    // Haversine formula za razdaljo v km
+    const R = 6371;
+    const dLat = (lat2-lat1)*Math.PI/180;
+    const dLng = (lng2-lng1)*Math.PI/180;
+    const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLng/2)**2;
+    const c = 2*Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R*c;
+  };
+
+  const govor = (text: string) => {
+    const synth = window.speechSynthesis;
+    const utterThis = new SpeechSynthesisUtterance(text);
+    utterThis.lang = "sl-SI";
+    synth.speak(utterThis);
+  };
+
+  return (
+    <div style={{ padding: "20px", maxWidth: "600px", margin: "auto" }}>
+      <h2>AI GPS Turistični vodič - Bela krajina</h2>
+      <button onClick={zacetekGovora}>🎤 Začni govor</button>
+      <button onClick={ustaviGovora}>✋ Ustavi govor</button>
+      <div style={{ marginTop: "20px" }}><strong>Vaš ukaz:</strong> {ukaz}</div>
+      <div style={{ marginTop: "20px", whiteSpace: "pre-wrap" }}>
+        <strong>AI odgovor:</strong> {odgovor}
+      </div>
+      <div style={{ marginTop: "20px" }}>
+        <strong>Trenutna pozicija:</strong> {trenutnaPozicija ? `${trenutnaPozicija.lat.toFixed(5)}, ${trenutnaPozicija.lng.toFixed(5)}` : "ni GPS signala"}
+      </div>
+    </div>
+  );
+}

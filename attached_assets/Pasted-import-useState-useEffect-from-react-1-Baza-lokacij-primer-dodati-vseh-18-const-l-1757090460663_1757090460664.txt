@@ -1,0 +1,106 @@
+import { useState, useEffect } from "react";
+
+// 1. Baza lokacij (primer, dodati vseh 18)
+const lokacije = [
+  {
+    ime: "Metliški grad",
+    tip: "kultura",
+    opis: "Grad z muzejem in razstavami, pomemben za zgodovino regije.",
+    naslov: "Metlika 12, 8330 Metlika",
+    telefon: "+386 7 304 12 00",
+    gps: { lat: 45.5710, lng: 15.2225 },
+    ikona: "https://www.flaticon.com/free-icon/castle_414952",
+    cas_potovanja: { hoda: "10 min", kolo: "5 min", avto: "3 min" },
+    znamenitosti: "Razstave, muzejski eksponati, pogled na reko Kolpo",
+    parkirisce: true,
+    prenocisce: false,
+    cenik: "Vstopnina: 5 €"
+  },
+  {
+    ime: "Restavracija Kolpa",
+    tip: "kulinarika",
+    opis: "Restavracija ob reki Kolpi z lokalnimi specialitetami.",
+    naslov: "Kolpa 12, 8330 Metlika",
+    telefon: "+386 7 312 34 56",
+    gps: { lat: 45.5610, lng: 15.2050 },
+    oddaljenost: { hoda: "12 min", kolo: "6 min", avto: "3 min" },
+    znamenitosti: "Pogled na reko Kolpo, bližina Metliškega gradu",
+    parkirisce: true,
+    prenocisce: false,
+    cenik: "Glavna jed: 10–15 €, Pijača: 2–5 €"
+  }
+  // dodati ostale lokacije...
+];
+
+// 2. Komponenta AI vodiča
+export default function InteractiveGuide() {
+  const [ukaz, setUkaz] = useState("");
+  const [odgovor, setOdgovor] = useState("");
+  const [glasovniVmesnik, setGlasovniVmesnik] = useState<any>(null);
+
+  useEffect(() => {
+    const SpeechRecognition =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.lang = "sl-SI";
+
+    recognition.onresult = (event: any) => {
+      const zadnji = event.results.length - 1;
+      const text = event.results[zadnji][0].transcript;
+      setUkaz(text);
+      obdelajUkaz(text);
+    };
+
+    setGlasovniVmesnik(recognition);
+  }, []);
+
+  const zacetekGovora = () => { if (glasovniVmesnik) glasovniVmesnik.start(); };
+  const ustaviGovora = () => { if (glasovniVmesnik) glasovniVmesnik.stop(); };
+
+  const obdelajUkaz = (text: string) => {
+    let najdeneLokacije = lokacije.filter((lok) =>
+      lok.ime.toLowerCase().includes(text.toLowerCase()) ||
+      lok.tip.toLowerCase().includes(text.toLowerCase()) ||
+      lok.opis.toLowerCase().includes(text.toLowerCase())
+    );
+
+    if (najdeneLokacije.length === 0) {
+      setOdgovor("Žal, za to ni podatkov. Poskusi kaj drugega.");
+    } else {
+      const lok = najdeneLokacije[0];
+      const odgovorTekst = `
+${lok.ime} (${lok.tip})
+Opis: ${lok.opis}
+Naslov: ${lok.naslov}
+Telefon: ${lok.telefon || "ni na voljo"}
+Čas potovanja: 🚶 ${lok.cas_potovanja?.hoda || "ni"} 🚲 ${lok.cas_potovanja?.kolo || "ni"} 🚗 ${lok.cas_potovanja?.avto || "ni"}
+Znamenitosti: ${lok.znamenitosti || "ni"}
+Parkirišče: ${lok.parkirisce ? "da" : "ne"}
+Prenočišče: ${lok.prenocisce ? "da" : "ne"}
+Cenik: ${lok.cenik || "ni"}
+      `;
+      setOdgovor(odgovorTekst);
+      govor(odgovorTekst);
+    }
+  };
+
+  const govor = (text: string) => {
+    const synth = window.speechSynthesis;
+    const utterThis = new SpeechSynthesisUtterance(text);
+    utterThis.lang = "sl-SI";
+    synth.speak(utterThis);
+  };
+
+  return (
+    <div style={{ padding: "20px", maxWidth: "600px", margin: "auto" }}>
+      <h2>AI Turistični vodič - Bela krajina</h2>
+      <button onClick={zacetekGovora}>🎤 Začni govor</button>
+      <button onClick={ustaviGovora}>✋ Ustavi govor</button>
+      <div style={{ marginTop: "20px" }}><strong>Vaš ukaz:</strong> {ukaz}</div>
+      <div style={{ marginTop: "20px", whiteSpace: "pre-wrap" }}>
+        <strong>AI odgovor:</strong> {odgovor}
+      </div>
+    </div>
+  );
+}

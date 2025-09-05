@@ -6,11 +6,15 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "@/hooks/use-language";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
+import AIGPSPage from "@/pages/ai-gps";
+import LocationsPage from "@/pages/locations";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/ai-gps" component={AIGPSPage} />
+      <Route path="/locations" component={LocationsPage} />
       <Route component={NotFound} />
     </Switch>
   );
