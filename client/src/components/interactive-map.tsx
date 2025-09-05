@@ -21,6 +21,7 @@ interface RealLocation {
   description_sl?: string;
   description_en?: string;
   description_de?: string;
+  link?: string;
 }
 
 // Ikone za različne tipe lokacij
@@ -48,66 +49,66 @@ const icons = {
 };
 
 // Dodaj manjkajoče lokacije iz HTML primera
-const additionalLocations = [
+const additionalLocations: RealLocation[] = [
   { 
     name: "Glamping Kolpa Resort", 
-    type: "kamp" as const, 
+    type: "kamp", 
     lat: 45.5800, 
     lng: 15.3080, 
     description_sl: "Glamping ob Kolpi v Krasincih",
     description_en: "Glamping by Kolpa River in Krasinec",
-    description_de: "Glamping am Kolpa-Fluss in Krasinec"
+    description_de: "Glamping am Kolpa-Fluss in Krasinec",
+    link: "https://kamzmulcem.si/zeleni-kulinaricni-in-adrenalinski-odklop-v-beli-krajini/"
   },
   { 
     name: "Eko vasica Rinčica", 
-    type: "kamp" as const, 
+    type: "kamp", 
     lat: 45.5800, 
     lng: 15.3080, 
     description_sl: "Eko vasica v Rinčici",
     description_en: "Eco village in Rinčica",
-    description_de: "Öko-Dorf in Rinčica"
+    description_de: "Öko-Dorf in Rinčica",
+    link: "https://kamzmulcem.si/zeleni-kulinaricni-in-adrenalinski-odklop-v-beli-krajini/"
   },
   { 
     name: "Lahinja Landscape Park", 
-    type: "narava" as const, 
+    type: "narava", 
     lat: 45.5742, 
     lng: 15.2706, 
     description_sl: "Krajinski park Lahinja",
     description_en: "Lahinja Landscape Park",
-    description_de: "Landschaftspark Lahinja"
+    description_de: "Landschaftspark Lahinja",
+    link: "https://www.belakrajina.si/en/visit-us/natural-attractions/"
   },
   { 
     name: "Divji Potok", 
-    type: "narava" as const, 
+    type: "narava", 
     lat: 45.5900, 
     lng: 15.3500, 
     description_sl: "Naravna znamenitost Divji Potok",
     description_en: "Natural attraction Divji Potok",
-    description_de: "Naturattraktion Divji Potok"
+    description_de: "Naturattraktion Divji Potok",
+    link: "https://www.belakrajina.si/en/visit-us/natural-attractions/"
   },
   { 
     name: "Adrenalinski park Podzemelj", 
-    type: "aktivnost" as const, 
+    type: "aktivnost", 
     lat: 45.6142, 
     lng: 15.3036, 
     description_sl: "Adrenalinski park s črtalnami",
     description_en: "Adventure park with zip lines",
-    description_de: "Abenteuerpark mit Seilrutschen"
+    description_de: "Abenteuerpark mit Seilrutschen",
+    link: "https://www.belakrajina.si/sl/dozivetja/adrenalinski-park-podzemelj/"
   }
 ];
 
 export function InteractiveMap() {
   const { t, language } = useLanguage();
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeFilter, setActiveFilter] = useState("all");
-  const [realLocations, setRealLocations] = useState<RealLocation[]>([]);
+  const [filterTypes, setFilterTypes] = useState<string[]>(['kamp', 'restavracija', 'aktivnost', 'narava']);
 
   const { data: attractions } = useQuery<Attraction[]>({
     queryKey: ["/api/attractions"],
-  });
-
-  const { data: pois } = useQuery({
-    queryKey: ["/api/pois"],
   });
 
   // Load real locations data
@@ -118,15 +119,16 @@ export function InteractiveMap() {
 
   const allLocations = apiLocations || [];
 
-  // Filter locations based on active filter
-  const filteredLocations = allLocations.filter((location) => {
-    if (activeFilter === "all") return true;
-    if (activeFilter === "kampi" && location.type === "kamp") return true;
-    if (activeFilter === "restavracije" && location.type === "restavracija") return true;
-    if (activeFilter === "aktivnosti" && location.type === "aktivnost") return true;
-    if (activeFilter === "narava" && location.type === "narava") return true;
-    return false;
-  });
+  // Filter locations using filterTypes array
+  const filteredLocations = allLocations.filter(loc => filterTypes.includes(loc.type));
+
+  const toggleFilter = (type: string) => {
+    setFilterTypes(prev => 
+      prev.includes(type) 
+        ? prev.filter(t => t !== type)
+        : [...prev, type]
+    );
+  };
 
   const handleSearch = () => {
     // Search functionality can be implemented here if needed
@@ -154,40 +156,32 @@ export function InteractiveMap() {
         
         <div className="flex gap-2 overflow-x-auto">
           <Button
-            variant={activeFilter === "all" ? "default" : "outline"}
-            onClick={() => setActiveFilter("all")}
-            className="whitespace-nowrap"
-          >
-            <MapPin className="w-4 h-4 mr-2" />
-            {t("Vse", "All", "Alle")}
-          </Button>
-          <Button
-            variant={activeFilter === "kampi" ? "default" : "outline"}
-            onClick={() => setActiveFilter("kampi")}
+            variant={filterTypes.includes('kamp') ? "default" : "outline"}
+            onClick={() => toggleFilter('kamp')}
             className="whitespace-nowrap"
           >
             <Tent className="w-4 h-4 mr-2" />
             {t("Kampi", "Camps", "Camps")}
           </Button>
           <Button
-            variant={activeFilter === "restavracije" ? "default" : "outline"}
-            onClick={() => setActiveFilter("restavracije")}
+            variant={filterTypes.includes('restavracija') ? "default" : "outline"}
+            onClick={() => toggleFilter('restavracija')}
             className="whitespace-nowrap"
           >
             <Utensils className="w-4 h-4 mr-2" />
             {t("Restavracije", "Restaurants", "Restaurants")}
           </Button>
           <Button
-            variant={activeFilter === "aktivnosti" ? "default" : "outline"}
-            onClick={() => setActiveFilter("aktivnosti")}
+            variant={filterTypes.includes('aktivnost') ? "default" : "outline"}
+            onClick={() => toggleFilter('aktivnost')}
             className="whitespace-nowrap"
           >
             <TreePine className="w-4 h-4 mr-2" />
             {t("Aktivnosti", "Activities", "Aktivitäten")}
           </Button>
           <Button
-            variant={activeFilter === "narava" ? "default" : "outline"}
-            onClick={() => setActiveFilter("narava")}
+            variant={filterTypes.includes('narava') ? "default" : "outline"}
+            onClick={() => toggleFilter('narava')}
             className="whitespace-nowrap"
           >
             <Mountain className="w-4 h-4 mr-2" />
@@ -196,12 +190,34 @@ export function InteractiveMap() {
         </div>
       </div>
 
-      {/* Map Container */}
+      {/* Legend */}
+      <div className="legend bg-white p-4 border rounded-lg shadow-sm">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+          <div className="flex items-center gap-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/616/616408.png" alt="Kamp" className="w-4 h-4" />
+            {t("Kampi", "Camps", "Camps")}
+          </div>
+          <div className="flex items-center gap-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/685/685352.png" alt="Restavracija" className="w-4 h-4" />
+            {t("Restavracije", "Restaurants", "Restaurants")}
+          </div>
+          <div className="flex items-center gap-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/684/684908.png" alt="Narava" className="w-4 h-4" />
+            {t("Narava", "Nature", "Natur")}
+          </div>
+          <div className="flex items-center gap-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/1046/1046784.png" alt="Aktivnost" className="w-4 h-4" />
+            {t("Aktivnosti", "Activities", "Aktivitäten")}
+          </div>
+        </div>
+      </div>
+
+      {/* Map Container - Full Height */}
       <div className="border border-gray-200 rounded-lg overflow-hidden shadow-md">
         <MapContainer 
-          center={[45.5800, 15.3100]} 
+          center={[45.5800, 15.3100] as [number, number]} 
           zoom={12} 
-          style={{ height: "70vh", width: "100%" }}
+          style={{ height: "100vh", width: "100%" }}
           className="z-0"
         >
           <TileLayer
@@ -229,7 +245,7 @@ export function InteractiveMap() {
             return (
               <Marker 
                 key={`${location.name}-${idx}`} 
-                position={[location.lat, location.lng]} 
+                position={[location.lat, location.lng] as [number, number]} 
                 icon={icons[location.type]}
               >
                 <Popup>
@@ -246,6 +262,18 @@ export function InteractiveMap() {
                     {description && (
                       <div className="text-xs text-gray-600 mb-2">{description}</div>
                     )}
+                    {location.link && (
+                      <div className="mb-2">
+                        <a 
+                          href={location.link} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="text-blue-500 text-xs underline hover:text-blue-700"
+                        >
+                          {t("Več informacij", "More info", "Mehr Infos")}
+                        </a>
+                      </div>
+                    )}
                     <div className="inline-block px-2 py-1 bg-blue-500 text-white text-xs rounded capitalize">
                       {typeText}
                     </div>
@@ -259,7 +287,7 @@ export function InteractiveMap() {
           {attractions?.map((attraction, idx) => (
             <Marker 
               key={`attraction-${idx}`} 
-              position={[attraction.latitude, attraction.longitude]}
+              position={[attraction.latitude, attraction.longitude] as [number, number]}
               icon={icons.narava}
             >
               <Popup>
