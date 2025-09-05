@@ -52,15 +52,17 @@ export function ModalGallery() {
 
   return (
     <>
-      {/* Fixed Gallery Button */}
-      <Button
-        onClick={() => setIsModalOpen(true)}
-        className="fixed bottom-8 right-8 z-50 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg"
-        data-testid="open-gallery-button"
-      >
-        <Camera className="w-4 h-4 mr-2" />
-        {getGalleryButtonText()}
-      </Button>
+      {/* Gallery Button */}
+      <div className="flex justify-center py-8">
+        <Button
+          onClick={() => setIsModalOpen(true)}
+          className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg"
+          data-testid="open-gallery-button"
+        >
+          <Camera className="w-4 h-4 mr-2" />
+          {getGalleryButtonText()}
+        </Button>
+      </div>
 
       {/* Gallery Modal */}
       {isModalOpen && (
