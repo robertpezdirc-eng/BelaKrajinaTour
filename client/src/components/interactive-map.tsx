@@ -11,6 +11,13 @@ interface RealLocation {
   type: 'kamp' | 'restavracija' | 'aktivnost' | 'narava';
   lat: number;
   lng: number;
+  image?: string;
+  alt_sl?: string;
+  alt_en?: string;
+  alt_de?: string;
+  description_sl?: string;
+  description_en?: string;
+  description_de?: string;
 }
 
 declare global {
@@ -41,7 +48,7 @@ export function InteractiveMap() {
   useEffect(() => {
     const loadRealLocations = async () => {
       try {
-        const response = await fetch('/data/locations.json');
+        const response = await fetch('/api/locations');
         const locations = await response.json();
         setRealLocations(locations);
       } catch (error) {
@@ -274,9 +281,26 @@ export function InteractiveMap() {
                       language === "de" ? typeTranslations[location.type].de :
                       typeTranslations[location.type].en;
 
+      const description = language === "sl" ? location.description_sl :
+                         language === "de" ? location.description_de :
+                         location.description_en;
+
+      const altText = language === "sl" ? location.alt_sl :
+                     language === "de" ? location.alt_de :
+                     location.alt_en;
+
+      const imageHtml = location.image ? `
+        <img src="${location.image}" 
+             alt="${altText || location.name}" 
+             style="width: 100%; height: 120px; object-fit: cover; border-radius: 8px; margin-bottom: 8px;"
+             loading="lazy">
+      ` : '';
+
       marker.bindPopup(`
-        <div style="max-width: 200px; text-align: center;">
+        <div style="max-width: 250px; text-align: center;">
+          ${imageHtml}
           <strong style="color: ${markerColor};">${location.name}</strong><br>
+          ${description ? `<p style="margin: 8px 0; font-size: 12px; color: #666;">${description}</p>` : ''}
           <span style="
             display: inline-block;
             padding: 4px 8px;

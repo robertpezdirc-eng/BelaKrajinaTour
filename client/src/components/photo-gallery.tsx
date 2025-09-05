@@ -1,8 +1,20 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { X, ChevronLeft, ChevronRight, Camera } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
+
+interface LocationImage {
+  name: string;
+  type: 'kamp' | 'restavracija' | 'aktivnost' | 'narava';
+  image?: string;
+  alt_sl?: string;
+  alt_en?: string;
+  alt_de?: string;
+  description_sl?: string;
+  description_en?: string;
+  description_de?: string;
+}
 
 const galleryImages = [
   {
@@ -123,6 +135,8 @@ export function PhotoGallery() {
   const { t, language } = useLanguage();
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [locationImages, setLocationImages] = useState<LocationImage[]>([]);
+  const [allImages, setAllImages] = useState<any[]>([]);
 
   const getTitle = (image: any) => {
     if (language === "sl") return image.title_sl;
@@ -142,9 +156,48 @@ export function PhotoGallery() {
     return image.alt_en;
   };
 
+  // Load location images
+  useEffect(() => {
+    const loadLocationImages = async () => {
+      try {
+        const response = await fetch('/api/locations');
+        const locations = await response.json();
+        setLocationImages(locations);
+      } catch (error) {
+        console.error('Failed to load location images:', error);
+      }
+    };
+    loadLocationImages();
+  }, []);
+
+  // Combine gallery images and location images
+  useEffect(() => {
+    const combinedImages = [
+      ...galleryImages,
+      ...locationImages.filter(loc => loc.image).map(loc => ({
+        id: loc.name.toLowerCase().replace(/\s+/g, '-'),
+        src: loc.image,
+        title_sl: loc.name,
+        title_en: loc.name,
+        title_de: loc.name,
+        description_sl: loc.description_sl || loc.name,
+        description_en: loc.description_en || loc.name,
+        description_de: loc.description_de || loc.name,
+        alt_sl: loc.alt_sl || loc.name,
+        alt_en: loc.alt_en || loc.name,
+        alt_de: loc.alt_de || loc.name,
+        category: loc.type === 'kamp' ? 'nature' : 
+                 loc.type === 'restavracija' ? 'culture' :
+                 loc.type === 'aktivnost' ? 'nature' :
+                 loc.type === 'narava' ? 'nature' : 'culture'
+      }))
+    ];
+    setAllImages(combinedImages);
+  }, [locationImages]);
+
   const filteredImages = categoryFilter === "all" 
-    ? galleryImages 
-    : galleryImages.filter(img => img.category === categoryFilter);
+    ? allImages 
+    : allImages.filter(img => img.category === categoryFilter);
 
   const openModal = (index: number) => {
     setSelectedImage(index);

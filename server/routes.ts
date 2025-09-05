@@ -1,6 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import path from "path";
+import fs from "fs/promises";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Attractions
@@ -290,6 +292,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(results);
     } catch (error) {
       res.status(500).json({ error: "Failed to perform search" });
+    }
+  });
+
+  // Locations data for map
+  app.get("/api/locations", async (req, res) => {
+    try {
+      const locationsPath = path.join(process.cwd(), 'public', 'data', 'locations.json');
+      const data = await fs.readFile(locationsPath, 'utf-8');
+      const locations = JSON.parse(data);
+      res.json(locations);
+    } catch (error) {
+      console.error('Failed to load locations:', error);
+      res.status(500).json({ error: "Failed to load locations data" });
     }
   });
 
