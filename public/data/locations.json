@@ -15,8 +15,8 @@
   {
     "name": "Krajinski park Kolpa",
     "type": "narava",
-    "lat": 45.5500,
-    "lng": 15.1800,
+    "lat": 45.5714,
+    "lng": 15.1931,
     "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Metlika_-_Grad.jpg/800px-Metlika_-_Grad.jpg",
     "alt_sl": "Metliški grad nad mestom Metlika",
     "alt_en": "Metlika Castle above Metlika town",
@@ -132,8 +132,8 @@
   {
     "name": "Izvir reke Krupe",
     "type": "narava",
-    "lat": 45.6231,
-    "lng": 15.2217,
+    "lat": 45.6350,
+    "lng": 15.2100,
     "image": "https://www.slovenia.info/uploads/media/79905_Izvir_reke_Krupe.jpg",
     "alt_sl": "Izvir reke Krupe z čisto vodo",
     "alt_en": "Krupa River spring with clear water",
