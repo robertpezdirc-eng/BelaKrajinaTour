@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bela krajina - ESRI</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body { margin: 0; padding: 0; }
+        #map { height: 100vh; width: 100%; }
+        .status { position: fixed; top: 10px; left: 10px; z-index: 1000; background: white; padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div id="status" class="status">Nalagam...</div>
+    <div id="map"></div>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        document.getElementById('status').textContent = 'Kreiranje zemljevida...';
+        
+        // Enostaven zemljevid
+        var map = L.map('map').setView([45.5830, 15.1330], 11);
+
+        // Esri World Imagery - vedno deluje
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Esri'
+        }).addTo(map);
+
+        // 4 lokacije z osnovnimi markerji
+        var locations = [
+            { name: "Metliški grad", coords: [45.5611, 15.2286] },
+            { name: "Kamp Bela krajina", coords: [45.5640, 15.1600] },
+            { name: "Restavracija Kolpa", coords: [45.5772, 15.1234] },
+            { name: "Park Vinica", coords: [45.5230, 15.1350] }
+        ];
+
+        locations.forEach(function(loc) {
+            L.marker(loc.coords).addTo(map)
+                .bindPopup('<b>' + loc.name + '</b>');
+        });
+        
+        document.getElementById('status').textContent = 'Končano - ' + locations.length + ' lokacij!';
+        document.getElementById('status').style.background = 'lightgreen';
+        
+        console.log('Zemljevid z Esri tiles kreiran!');
+    </script>
+</body>
+</html>
