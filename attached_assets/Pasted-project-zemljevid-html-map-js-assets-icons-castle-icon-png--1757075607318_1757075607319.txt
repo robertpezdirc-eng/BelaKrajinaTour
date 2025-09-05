@@ -1,0 +1,73 @@
+project/
+├─ zemljevid.html
+├─ map.js
+├─ assets/
+│  ├─ icons/
+│  │  ├─ castle-icon.png
+│  │  ├─ camp-icon.png
+│  │  ├─ restaurant-icon.png
+│  │  └─ park-icon.png
+│  └─ images/
+│     ├─ metliskigrad.jpg
+│     ├─ kamp.jpg
+│     ├─ restavracija.jpg
+│     └─ park.jpg
+2️⃣ Datoteka: zemljevid.html
+html
+Copy code
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zemljevid Bele krajine</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        body { margin:0; padding:0; }
+        #map { height: 100vh; width: 100%; }
+    </style>
+</head>
+<body>
+
+    <div id="map"></div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Naš JS -->
+    <script src="map.js"></script>
+
+</body>
+</html>
+3️⃣ Datoteka: map.js
+javascript
+Copy code
+// Ustvari zemljevid in nastavi center na Belo krajino
+var map = L.map('map').setView([45.5830, 15.1330], 11);
+
+// Tile layer (OpenStreetMap)
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19
+}).addTo(map);
+
+// Funkcija za dodajanje markerjev z ikonami in popup slikami
+function addMarker(lat, lon, iconPath, title, imagePath) {
+    var icon = L.icon({
+        iconUrl: iconPath,
+        iconSize: [32, 37],
+        iconAnchor: [16, 37],
+        popupAnchor: [0, -37]
+    });
+
+    var marker = L.marker([lat, lon], {icon: icon}).addTo(map);
+    marker.bindPopup(`<b>${title}</b><br><img src='${imagePath}' width='150'>`);
+}
+
+// Dodaj markerje
+addMarker(45.5611, 15.2286, 'assets/icons/castle-icon.png', 'Metliški grad', 'assets/images/metliskigrad.jpg');
+addMarker(45.5835, 15.1500, 'assets/icons/camp-icon.png', 'Kamp Bela Krajina', 'assets/images/kamp.jpg');
+addMarker(45.5900, 15.1400, 'assets/icons/restaurant-icon.png', 'Restavracija Bela', 'assets/images/restavracija.jpg');
+addMarker(45.5750, 15.1300, 'assets/icons/park-icon.png', 'Park Kolpa', 'assets/im
