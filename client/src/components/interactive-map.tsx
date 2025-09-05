@@ -116,7 +116,30 @@ export function InteractiveMap() {
   const [transportMode, setTransportMode] = useState<'walk' | 'bike' | 'car'>('walk');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+  const [mapInstance, setMapInstance] = useState<any>(null);
   const mapKey = useRef(Math.random().toString(36));
+  
+  // Helper functions
+  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371000; // Earth's radius in meters
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c; // Distance in meters
+  };
+  
+  const estimateTime = (distanceMeters: number, mode: string = 'walk') => {
+    const speeds = {
+      walk: 1.4, // m/s (walking speed)
+      bike: 5.5, // m/s (cycling speed)
+      car: 13.9  // m/s (driving speed)
+    };
+    const speed = speeds[mode as keyof typeof speeds] || speeds.walk;
+    return Math.round(distanceMeters / speed / 60); // minutes
+  };
 
   const { data: attractions } = useQuery<Attraction[]>({
     queryKey: ["/api/attractions"],
@@ -144,27 +167,50 @@ export function InteractiveMap() {
   const handleSearch = () => {
     if (!searchQuery.trim()) return;
     
+    if (!userLocation) {
+      alert(t("Najprej omogočite geolokacijo.", "Please enable geolocation first.", "Bitte aktivieren Sie die Geolokalisierung zuerst."));
+      return;
+    }
+    
     const results = allLocations.filter(location => 
       location.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       location.type.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (location.description_sl && location.description_sl.toLowerCase().includes(searchQuery.toLowerCase()))
     );
     
-    setSearchResults(results);
+    // Add distance and time calculations to results
+    const resultsWithDistance = results.map(location => ({
+      ...location,
+      distance: userLocation ? calculateDistance(userLocation[0], userLocation[1], location.lat, location.lng) : 0,
+      walkTime: userLocation ? estimateTime(calculateDistance(userLocation[0], userLocation[1], location.lat, location.lng), 'walk') : 0,
+      bikeTime: userLocation ? estimateTime(calculateDistance(userLocation[0], userLocation[1], location.lat, location.lng), 'bike') : 0,
+      carTime: userLocation ? estimateTime(calculateDistance(userLocation[0], userLocation[1], location.lat, location.lng), 'car') : 0
+    }));
+    
+    setSearchResults(resultsWithDistance);
   };
 
   const handleLocateUser = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
-          setUserLocation(coords);
-        },
-        (error) => {
-          console.error('Geolocation error:', error);
-        }
-      );
+    if (!navigator.geolocation) {
+      alert(t("Vaša naprava ne podpira geolokacije.", "Your device doesn't support geolocation.", "Ihr Gerät unterstützt keine Geolokalisierung."));
+      return;
     }
+    
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
+        setUserLocation(coords);
+        
+        // Animate to user location
+        if (mapInstance) {
+          mapInstance.flyTo(coords, 13, { animate: true, duration: 1.5 });
+        }
+      },
+      (error) => {
+        console.error('Geolocation error:', error);
+        alert(t("Ni mogoče pridobiti lokacije.", "Unable to get location.", "Standort kann nicht ermittelt werden."));
+      }
+    );
   };
 
   const getTransportIcon = () => {
@@ -173,6 +219,19 @@ export function InteractiveMap() {
       case 'car': return <Car className="h-4 w-4" />;
       default: return <User className="h-4 w-4" />;
     }
+  };
+  
+  const getUserLocationIcon = () => {
+    // Create custom icon based on transport mode
+    const color = transportMode === 'walk' ? '#4F46E5' : transportMode === 'bike' ? '#10B981' : '#EF4444';
+    const icon = transportMode === 'walk' ? '🚶' : transportMode === 'bike' ? '🚲' : '🚗';
+    
+    return L.divIcon({
+      html: `<div style="background: ${color}; border: 3px solid white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 0 10px rgba(0,0,0,0.3);">${icon}</div>`,
+      className: 'user-location-marker',
+      iconSize: [30, 30],
+      iconAnchor: [15, 15]
+    });
   };
 
   return (
@@ -241,7 +300,10 @@ export function InteractiveMap() {
                   key={idx}
                   className="cursor-pointer p-2 hover:bg-gray-100 rounded text-sm"
                   onClick={() => {
-                    // Focus on this location on map
+                    // Animate to this location on map
+                    if (mapInstance) {
+                      mapInstance.flyTo([result.lat, result.lng], 15, { animate: true, duration: 1.5 });
+                    }
                     setSearchResults([]);
                     setSearchQuery(result.name);
                   }}
@@ -251,6 +313,14 @@ export function InteractiveMap() {
                     {language === "sl" ? result.description_sl : 
                      language === "de" ? result.description_de : result.description_en}
                   </div>
+                  {result.distance && (
+                    <div className="text-blue-600 text-xs mt-1">
+                      📍 {Math.round(result.distance)}m | 
+                      🚶 {result.walkTime}min | 
+                      🚲 {result.bikeTime}min | 
+                      🚗 {result.carTime}min
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
@@ -355,8 +425,8 @@ export function InteractiveMap() {
           zoom={11} 
           style={{ height: "100vh", width: "100%" }}
           className="z-0"
-          whenReady={() => {
-            // Map is ready - no additional setup needed
+          whenReady={(mapInstance) => {
+            setMapInstance(mapInstance);
             console.log('Map ready');
           }}
         >
@@ -392,7 +462,161 @@ export function InteractiveMap() {
           )}
           <ScaleControl imperial={false} position="bottomright" />
           
-          {/* Markers removed */}
+          {/* Enhanced markers with distance and time calculations */}
+          <MarkerClusterGroup
+            chunkedLoading
+            iconCreateFunction={(cluster: any) => {
+              const count = cluster.getChildCount();
+              let size = 'small';
+              if (count >= 10) size = 'large';
+              else if (count >= 5) size = 'medium';
+              
+              return L.divIcon({
+                html: `<div class="cluster-icon cluster-${size}">${count}</div>`,
+                className: 'custom-marker-cluster',
+                iconSize: [40, 40]
+              });
+            }}
+          >
+            {/* User location marker with transport mode icon */}
+            {userLocation && (
+              <Marker 
+                position={userLocation}
+                icon={getUserLocationIcon()}
+              >
+                <Popup>
+                  <div className="text-center p-2">
+                    <div className="font-bold text-blue-600">
+                      {t("Tukaj se nahajate", "You are here", "Sie befinden sich hier")}
+                    </div>
+                    <div className="text-sm mt-1">
+                      {getTransportIcon()} {t(`Način: ${transportMode}`, `Mode: ${transportMode}`, `Modus: ${transportMode}`)}
+                    </div>
+                  </div>
+                </Popup>
+              </Marker>
+            )}
+            
+            {/* Regular location markers with distance/time info */}
+            {filteredLocations.map((location, idx) => {
+            const description = language === "sl" ? location.description_sl :
+                             language === "de" ? location.description_de :
+                             location.description_en;
+
+            const typeTranslations = {
+              kamp: { sl: "kamp", en: "camp", de: "Camp" },
+              restavracija: { sl: "restavracija", en: "restaurant", de: "Restaurant" },
+              aktivnost: { sl: "aktivnost", en: "activity", de: "Aktivität" },
+              narava: { sl: "narava", en: "nature", de: "Natur" }
+            };
+
+            const typeText = language === "sl" ? typeTranslations[location.type].sl :
+                            language === "de" ? typeTranslations[location.type].de :
+                            typeTranslations[location.type].en;
+
+            // Calculate distance and time if user location is available
+            const distance = userLocation ? calculateDistance(userLocation[0], userLocation[1], location.lat, location.lng) : null;
+            const walkTime = distance ? estimateTime(distance, 'walk') : null;
+            const bikeTime = distance ? estimateTime(distance, 'bike') : null;
+            const carTime = distance ? estimateTime(distance, 'car') : null;
+
+              return (
+                <Marker 
+                  key={`${location.name}-${idx}`} 
+                  position={[location.lat, location.lng] as [number, number]} 
+                  icon={icons[location.type]}
+                >
+                  <Popup>
+                    <div className="max-w-xs text-center p-2">
+                      {location.image && (
+                        <img 
+                          src={location.image} 
+                          alt={location.name}
+                          className="w-full max-w-[200px] h-32 object-cover rounded-lg mb-3 shadow-sm"
+                          loading="lazy"
+                        />
+                      )}
+                      <div className="font-bold text-base mb-2 text-gray-800">{location.name}</div>
+                      {description && (
+                        <div className="text-sm text-gray-600 mb-3 leading-relaxed">{description}</div>
+                      )}
+                      
+                      {/* Distance and time information */}
+                      {distance && (
+                        <div className="bg-blue-50 p-2 rounded mb-3 text-sm">
+                          <div className="font-semibold text-blue-800 mb-1">
+                            📍 {t("Razdalja", "Distance", "Entfernung")}: {Math.round(distance)}m
+                          </div>
+                          <div className="text-blue-700 space-y-1">
+                            <div>🚶 {t("Hoja", "Walk", "Zu Fuß")}: {walkTime} min</div>
+                            <div>🚲 {t("Kolo", "Bike", "Fahrrad")}: {bikeTime} min</div>
+                            <div>🚗 {t("Avto", "Car", "Auto")}: {carTime} min</div>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {location.link && (
+                        <div className="mb-3">
+                          <a 
+                            href={location.link} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="inline-block px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-blue-600 transition-colors"
+                          >
+                            {t("Več informacij", "More info", "Mehr Infos")}
+                          </a>
+                        </div>
+                      )}
+                      <div className="inline-block px-3 py-1 bg-green-500 text-white text-sm rounded capitalize shadow-sm">
+                        {typeText}
+                      </div>
+                    </div>
+                  </Popup>
+                </Marker>
+              );
+            })}
+
+            {/* Render attractions if available */}
+            {attractions?.map((attraction, idx) => {
+              const distance = userLocation ? calculateDistance(userLocation[0], userLocation[1], attraction.latitude, attraction.longitude) : null;
+              const walkTime = distance ? estimateTime(distance, 'walk') : null;
+              const bikeTime = distance ? estimateTime(distance, 'bike') : null;
+              const carTime = distance ? estimateTime(distance, 'car') : null;
+              
+              return (
+                <Marker 
+                  key={`attraction-${idx}`} 
+                  position={[attraction.latitude, attraction.longitude] as [number, number]}
+                  icon={icons.narava}
+                >
+                  <Popup>
+                    <div className="max-w-xs text-center p-2">
+                      <div className="font-bold text-base mb-2 text-gray-800">
+                        {language === "sl" ? attraction.name_sl : 
+                         language === "de" ? attraction.name_de : attraction.name_en}
+                      </div>
+                      <div className="text-sm text-gray-600 mb-3 leading-relaxed">
+                        {language === "sl" ? attraction.description_sl : 
+                         language === "de" ? attraction.description_de : attraction.description_en}
+                      </div>
+                      
+                      {/* Distance and time for attractions */}
+                      {distance && (
+                        <div className="bg-blue-50 p-2 rounded text-sm">
+                          <div className="font-semibold text-blue-800 mb-1">
+                            📍 {Math.round(distance)}m
+                          </div>
+                          <div className="text-blue-700">
+                            🚶 {walkTime}min | 🚲 {bikeTime}min | 🚗 {carTime}min
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </Popup>
+                </Marker>
+              );
+            })}
+          </MarkerClusterGroup>
         </MapContainer>
       </div>
       
