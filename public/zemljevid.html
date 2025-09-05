@@ -12,8 +12,17 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <style>
-        body { margin: 0; padding: 0; font-family: 'Arial', sans-serif; }
-        #map { height: 100vh; width: 100%; }
+        body { 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f8f0; 
+        }
+        #map { 
+            height: 100vh; 
+            width: 100%; 
+            border: 2px solid #2c5530;
+        }
         .leaflet-popup-content { text-align: center; }
         .leaflet-popup-content img { 
             width: 100%; 
@@ -33,20 +42,130 @@
             font-size: 14px;
             line-height: 1.4;
         }
+        #status {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.9);
+            padding: 5px 10px;
+            border-radius: 5px;
+            z-index: 1000;
+            font-size: 12px;
+        }
     </style>
 </head>
 <body>
+    <div id="status">Nalagam zemljevid...</div>
     <div id="map"></div>
     
     <script>
+        const statusDiv = document.getElementById('status');
+        
+        function updateStatus(message) {
+            statusDiv.textContent = message;
+            console.log('🔔', message);
+        }
+        
+        updateStatus('Inicializiram zemljevid...');
+        
         // Center zemljevida na Belo krajino
         var map = L.map('map').setView([45.5830, 15.1330], 11);
-
-        // Zanesljiv OpenStreetMap tile layer (vedno deluje)
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-            maxZoom: 19
-        }).addTo(map);
+        
+        // Poskusi različne tile layerje eden za drugim
+        let currentTileLayer = null;
+        let tileAttempt = 0;
+        
+        const tileLayers = [
+            // 1. OpenTopoMap - odličen za turizem in naravne parke
+            {
+                name: 'OpenTopoMap',
+                url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+                options: {
+                    attribution: 'Map data: &copy; OpenStreetMap contributors, SRTM | Map style: &copy; OpenTopoMap (CC-BY-SA)',
+                    maxZoom: 17
+                }
+            },
+            // 2. OpenStreetMap standard
+            {
+                name: 'OpenStreetMap',
+                url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                options: {
+                    attribution: '&copy; OpenStreetMap contributors',
+                    maxZoom: 19
+                }
+            },
+            // 3. Esri World Street Map
+            {
+                name: 'Esri WorldStreet',
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+                options: {
+                    attribution: 'Tiles &copy; Esri',
+                    maxZoom: 19
+                }
+            },
+            // 4. OpenStreetMap Deutschland
+            {
+                name: 'OSM Germany',
+                url: 'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
+                options: {
+                    attribution: '&copy; OpenStreetMap contributors',
+                    maxZoom: 18
+                }
+            }
+        ];
+        
+        function tryNextTileLayer() {
+            if (tileAttempt >= tileLayers.length) {
+                updateStatus('❌ Vsi tile layerji niso delovali');
+                return;
+            }
+            
+            const layer = tileLayers[tileAttempt];
+            updateStatus(`Poskušam ${layer.name}...`);
+            
+            if (currentTileLayer) {
+                map.removeLayer(currentTileLayer);
+            }
+            
+            currentTileLayer = L.tileLayer(layer.url, layer.options);
+            
+            let tilesLoaded = 0;
+            let tilesTotal = 0;
+            
+            currentTileLayer.on('tileloadstart', function() {
+                tilesTotal++;
+            });
+            
+            currentTileLayer.on('tileload', function() {
+                tilesLoaded++;
+                if (tilesLoaded >= 3) { // Če se naloži vsaj 3 tile-i, je ok
+                    updateStatus(`✅ ${layer.name} deluje!`);
+                    setTimeout(() => statusDiv.style.display = 'none', 2000);
+                }
+            });
+            
+            currentTileLayer.on('tileerror', function(e) {
+                console.error(`❌ ${layer.name} napaka:`, e);
+                setTimeout(() => {
+                    tileAttempt++;
+                    tryNextTileLayer();
+                }, 1000);
+            });
+            
+            currentTileLayer.addTo(map);
+            
+            // Timeout fallback
+            setTimeout(() => {
+                if (tilesLoaded < 3) {
+                    console.log(`⏰ ${layer.name} timeout, poskušam naslednji...`);
+                    tileAttempt++;
+                    tryNextTileLayer();
+                }
+            }, 5000);
+        }
+        
+        // Začni z prvim tile layerjem
+        tryNextTileLayer();
 
         // Točne lokacije Bele krajine
         var locations = [
@@ -81,7 +200,7 @@
         ];
 
         // Dodaj markerje
-        locations.forEach(function(loc) {
+        locations.forEach(function(loc, index) {
             var customIcon = L.icon({
                 iconUrl: loc.iconUrl,
                 iconSize: [40, 40],
@@ -97,40 +216,14 @@
                     <img src="${loc.img}" alt="${loc.name}" style="width: 100%; max-width: 250px; border-radius: 8px; margin: 10px 0;">
                 </div>
             `);
+            
+            console.log(`📍 Marker ${index + 1}: ${loc.name} na ${loc.coords}`);
         });
 
         // Dodaj merilo
         L.control.scale({imperial: false}).addTo(map);
 
-        // Debug informacije
-        console.log('🗺️ Bela krajina zemljevid naložen!');
-        console.log(`📍 Prikazano ${locations.length} lokacij`);
-        console.log('🗺️ Map center:', map.getCenter());
-        console.log('🔍 Map zoom:', map.getZoom());
-        
-        // Preveri če se tile-i nalagajo
-        map.on('tileloadstart', function() {
-            console.log('🌍 Tile loading started...');
-        });
-        
-        map.on('tileload', function() {
-            console.log('✅ Tile loaded successfully!');
-        });
-        
-        map.on('tileerror', function(e) {
-            console.error('❌ Tile loading error:', e);
-            // Fallback na drug tile layer
-            console.log('🔄 Switching to backup tile layer...');
-            map.eachLayer(function(layer) {
-                if (layer instanceof L.TileLayer) {
-                    map.removeLayer(layer);
-                }
-            });
-            L.tileLayer('https://cartodb-basemaps-{s}.global.ssl.fastly.net/light_all/{z}/{x}/{y}.png', {
-                attribution: '&copy; OpenStreetMap contributors, &copy; CartoDB',
-                maxZoom: 18
-            }).addTo(map);
-        });
+        console.log('🗺️ Bela krajina zemljevid inicializiran!');
     </script>
 </body>
 </html>
