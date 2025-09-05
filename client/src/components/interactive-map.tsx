@@ -86,23 +86,25 @@ export function InteractiveMap() {
   }, [attractions, pois, realLocations, language, activeFilter]);
 
   const initializeMap = () => {
-    if (!mapRef.current || !window.L) return;
+    if (!mapRef.current || !window.L || mapInstanceRef.current) return;
 
-    // Clear any existing map instance
-    if (mapInstanceRef.current) {
-      mapInstanceRef.current.remove();
-      mapInstanceRef.current = null;
-      markersRef.current = [];
-    }
+    try {
+      // Clear container
+      if (mapRef.current) {
+        mapRef.current.innerHTML = '';
+      }
 
-    mapInstanceRef.current = window.L.map(mapRef.current).setView([45.57, 15.31], 11);
+      mapInstanceRef.current = window.L.map(mapRef.current).setView([45.60, 15.28], 12);
 
-    window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "© OpenStreetMap contributors",
-    }).addTo(mapInstanceRef.current);
+      window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap contributors",
+      }).addTo(mapInstanceRef.current);
 
-    if (attractions || realLocations.length > 0) {
-      updateMarkers();
+      if (attractions || realLocations.length > 0) {
+        updateMarkers();
+      }
+    } catch (error) {
+      console.error('Map initialization error:', error);
     }
   };
 
