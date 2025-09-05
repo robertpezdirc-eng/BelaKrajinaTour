@@ -187,11 +187,44 @@ export function InteractiveMap() {
     console.log('allLocations:', allLocations);
     console.log('allLocations length:', allLocations.length);
     
-    const results = allLocations.filter(location => 
-      location.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      location.type.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (location.description_sl && location.description_sl.toLowerCase().includes(searchQuery.toLowerCase()))
-    );
+    // Search through all location data
+    const results = allLocations.filter(location => {
+      const query = searchQuery.toLowerCase();
+      return (
+        location.name.toLowerCase().includes(query) ||
+        location.type.toLowerCase().includes(query) ||
+        (location.description_sl && location.description_sl.toLowerCase().includes(query)) ||
+        (location.description_en && location.description_en.toLowerCase().includes(query)) ||
+        (location.description_de && location.description_de.toLowerCase().includes(query)) ||
+        (location.alt_sl && location.alt_sl.toLowerCase().includes(query)) ||
+        (location.alt_en && location.alt_en.toLowerCase().includes(query)) ||
+        (location.alt_de && location.alt_de.toLowerCase().includes(query))
+      );
+    });
+    
+    // If no results with locations, suggest popular destinations
+    if (results.length === 0) {
+      // Show some popular destinations as suggestions
+      const suggestions = allLocations.slice(0, 5);
+      console.log('No direct matches, showing suggestions:', suggestions);
+      
+      alert(t(
+        `Ni direktnih rezultatov za "${searchQuery}". Prikazujem popularne destinacije v Beli krajini.`,
+        `No direct results for "${searchQuery}". Showing popular destinations in White Carniola.`,
+        `Keine direkten Ergebnisse für "${searchQuery}". Zeige beliebte Ziele in Weißkrain.`
+      ));
+      
+      const suggestionsWithDistance = suggestions.map(location => ({
+        ...location,
+        distance: userLocation ? calculateDistance(userLocation[0], userLocation[1], location.lat, location.lng) : 0,
+        walkTime: userLocation ? estimateTime(calculateDistance(userLocation[0], userLocation[1], location.lat, location.lng), 'walk') : 0,
+        bikeTime: userLocation ? estimateTime(calculateDistance(userLocation[0], userLocation[1], location.lat, location.lng), 'bike') : 0,
+        carTime: userLocation ? estimateTime(calculateDistance(userLocation[0], userLocation[1], location.lat, location.lng), 'car') : 0
+      }));
+      
+      setSearchResults(suggestionsWithDistance);
+      return;
+    }
     
     console.log('Search results:', results);
     console.log('Search results length:', results.length);
