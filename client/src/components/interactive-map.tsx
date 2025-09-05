@@ -171,18 +171,30 @@ export function InteractiveMap() {
   };
 
   const handleSearch = () => {
-    if (!searchQuery.trim()) return;
+    console.log('handleSearch called, searchQuery:', searchQuery);
+    
+    if (!searchQuery.trim()) {
+      console.log('Empty search query');
+      return;
+    }
     
     if (!userLocation) {
+      console.log('No user location');
       alert(t("Najprej omogočite geolokacijo.", "Please enable geolocation first.", "Bitte aktivieren Sie die Geolokalisierung zuerst."));
       return;
     }
+    
+    console.log('allLocations:', allLocations);
+    console.log('allLocations length:', allLocations.length);
     
     const results = allLocations.filter(location => 
       location.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       location.type.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (location.description_sl && location.description_sl.toLowerCase().includes(searchQuery.toLowerCase()))
     );
+    
+    console.log('Search results:', results);
+    console.log('Search results length:', results.length);
     
     // Add distance and time calculations to results
     const resultsWithDistance = results.map(location => ({
@@ -193,7 +205,14 @@ export function InteractiveMap() {
       carTime: userLocation ? estimateTime(calculateDistance(userLocation[0], userLocation[1], location.lat, location.lng), 'car') : 0
     }));
     
+    console.log('Results with distance:', resultsWithDistance);
     setSearchResults(resultsWithDistance);
+    
+    if (resultsWithDistance.length === 0) {
+      alert(t("Ni rezultatov za iskanje.", "No search results found.", "Keine Suchergebnisse gefunden."));
+    } else {
+      alert(t(`Najdenih ${resultsWithDistance.length} rezultatov.`, `Found ${resultsWithDistance.length} results.`, `${resultsWithDistance.length} Ergebnisse gefunden.`));
+    }
   };
 
   const handleLocateUser = () => {
