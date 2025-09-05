@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bela krajina</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body { margin:0; padding:0; }
+        #map { height:100vh; width:100%; }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        var map = L.map('map').setView([45.5830, 15.1330], 11);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        L.marker([45.5611, 15.2286]).addTo(map).bindPopup('Metliški grad');
+        L.marker([45.5640, 15.1600]).addTo(map).bindPopup('Kamp Bela krajina');
+        L.marker([45.5772, 15.1234]).addTo(map).bindPopup('Restavracija Kolpa');
+        L.marker([45.5230, 15.1350]).addTo(map).bindPopup('Park Vinica');
+        
+        console.log('Zemljevid kreiran!');
+    </script>
+</body>
+</html>
