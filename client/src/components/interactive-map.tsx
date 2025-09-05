@@ -1,6 +1,6 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { MapContainer, TileLayer, Marker, Popup, ScaleControl } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, ScaleControl, useMap } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -204,10 +204,12 @@ export function InteractiveMap() {
         const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
         setUserLocation(coords);
         
-        // Animate to user location
-        if (mapInstance) {
-          mapInstance.flyTo(coords, 13, { animate: true, duration: 1.5 });
-        }
+        // Animate to user location - use setTimeout to ensure map is ready
+        setTimeout(() => {
+          if (mapInstance && mapInstance.flyTo) {
+            mapInstance.flyTo(coords, 13, { animate: true, duration: 1.5 });
+          }
+        }, 200);
       },
       (error) => {
         console.error('Geolocation error:', error);
@@ -485,16 +487,22 @@ export function InteractiveMap() {
       </div>
 
       {/* Map Container - Full Height */}
-      <div className="border border-gray-200 rounded-lg overflow-hidden shadow-md">
+      <div id="map-container" className="border border-gray-200 rounded-lg overflow-hidden shadow-md">
         <MapContainer
           key={mapKey.current} 
           center={[45.5830, 15.1330] as [number, number]} 
           zoom={11} 
           style={{ height: "100vh", width: "100%" }}
           className="z-0"
-          whenReady={(mapInstance) => {
-            setMapInstance(mapInstance);
+          whenReady={() => {
             console.log('Map ready');
+            // Get map instance after it's ready
+            setTimeout(() => {
+              const mapContainer = document.querySelector('#map-container .leaflet-container');
+              if (mapContainer && (mapContainer as any)._leaflet_map) {
+                setMapInstance((mapContainer as any)._leaflet_map);
+              }
+            }, 100);
           }}
         >
           {mapStyle === 'satellite' && (
