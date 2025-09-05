@@ -182,55 +182,55 @@
     "description_de": "Natürliche Quelle des Flusses Lahinja unter dem Dorf Belčji vrh"
   },
   {
-    "name": "Kamp Zeleni gaj",
+    "name": "Kamp Jankovič Stari pod",
     "type": "kamp",
-    "lat": 45.6500,
-    "lng": 15.2500,
+    "lat": 45.5223,
+    "lng": 15.3114,
     "image": "https://www.kamp-zeleni-gaj.si/wp-content/uploads/2020/06/IMG_20200614_145836.jpg",
     "alt_sl": "Kamp Zeleni gaj med drevesi",
     "alt_en": "Camp Zeleni gaj among trees",
     "alt_de": "Camp Zeleni gaj zwischen Bäumen",
-    "description_sl": "Kempiranje v zeleni oazi med drevesi",
-    "description_en": "Camping in a green oasis among trees",
-    "description_de": "Camping in einer grünen Oase zwischen Bäumen"
+    "description_sl": "Glamping kamp ob Kolpi v Adlešičih s pitco in restavracijo",
+    "description_en": "Glamping camp by Kolpa River in Adlešiči with pitch and restaurant",
+    "description_de": "Glamping-Camp am Kolpa-Fluss in Adlešiči mit Platz und Restaurant"
   },
   {
-    "name": "Kamp Krupa",
+    "name": "Kamp Pezdirc Griblje",
     "type": "kamp",
-    "lat": 45.6550,
-    "lng": 15.2450,
+    "lat": 45.5733,
+    "lng": 15.2926,
     "image": "https://www.kamp-krupa.si/wp-content/uploads/2020/06/IMG_20200614_145836.jpg",
     "alt_sl": "Kamp Krupa ob izviru",
     "alt_en": "Camp Krupa by the spring",
     "alt_de": "Camp Krupa an der Quelle",
-    "description_sl": "Kempiranje ob čistih izvirih Krupe",
-    "description_en": "Camping by the clear springs of Krupa",
-    "description_de": "Camping an den klaren Quellen der Krupa"
+    "description_sl": "Družinski kamp ob Kolpi v Gribljah z ribnikom in dejavnostmi",
+    "description_en": "Family camp by Kolpa River in Griblje with pond and activities",
+    "description_de": "Familiencamp am Kolpa-Fluss in Griblje mit Teich und Aktivitäten"
   },
   {
-    "name": "Kamp Koren",
+    "name": "Kamp Toplice Dolenjske",
     "type": "kamp",
-    "lat": 45.6600,
-    "lng": 15.2400,
+    "lat": 45.6100,
+    "lng": 15.2800,
     "image": "https://www.kamp-koren.si/wp-content/uploads/2020/06/IMG_20200614_145836.jpg",
     "alt_sl": "Kamp Koren za družine",
     "alt_en": "Camp Koren for families",
     "alt_de": "Camp Koren für Familien",
-    "description_sl": "Družinski kamp z igriščem in animacijo",
-    "description_en": "Family camp with playground and animation",
-    "description_de": "Familiencamping mit Spielplatz und Animation"
+    "description_sl": "Kamp pri toplicѡh s termalno vodo in wellness",
+    "description_en": "Camp near thermal springs with wellness facilities",
+    "description_de": "Camp bei Thermen mit Thermalwasser und Wellness"
   },
   {
-    "name": "Kamp Mavčica",
-    "type": "kamp",
-    "lat": 45.6650,
-    "lng": 15.2350,
+    "name": "Sotořišče Rožice",
+    "type": "narava",
+    "lat": 45.5800,
+    "lng": 15.2600,
     "image": "https://www.kamp-mavcica.si/wp-content/uploads/2020/06/IMG_20200614_145836.jpg",
     "alt_sl": "Kamp Mavčica z razgledom",
     "alt_en": "Camp Mavčica with a view",
     "alt_de": "Camp Mavčica mit Aussicht",
-    "description_sl": "Kempiranje z razgledom na dolino Kolpe",
-    "description_en": "Camping with a view of the Kolpa valley",
-    "description_de": "Camping mit Blick auf das Kolpa-Tal"
+    "description_sl": "Sotořišče ob Kolpi za kopanje in piknik",
+    "description_en": "Swimming area by Kolpa River for bathing and picnics",
+    "description_de": "Badebereich am Kolpa-Fluss zum Baden und Picknicken"
   }
 ]
