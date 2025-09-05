@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MapContainer, TileLayer, Marker, Popup, ScaleControl } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
@@ -111,6 +111,7 @@ export function InteractiveMap() {
   const { t, language } = useLanguage();
   const [searchQuery, setSearchQuery] = useState("");
   const [filterTypes, setFilterTypes] = useState<string[]>(['kamp', 'restavracija', 'aktivnost', 'narava']);
+  const [mapStyle, setMapStyle] = useState<'satellite' | 'terrain' | 'streets'>('satellite');
   const mapKey = useRef(Math.random().toString(36));
 
   const { data: attractions } = useQuery<Attraction[]>({
@@ -161,6 +162,34 @@ export function InteractiveMap() {
         </div>
         
         <div className="flex gap-2 overflow-x-auto">
+          {/* Map Style Selector */}
+          <div className="flex gap-1 mr-4 border rounded-lg p-1 bg-background">
+            <Button
+              variant={mapStyle === 'satellite' ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setMapStyle('satellite')}
+              className="text-xs px-2 py-1"
+            >
+              📸 {t("Satelit", "Satellite", "Satellit")}
+            </Button>
+            <Button
+              variant={mapStyle === 'terrain' ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setMapStyle('terrain')}
+              className="text-xs px-2 py-1"
+            >
+              🗺️ {t("Teren", "Terrain", "Gelände")}
+            </Button>
+            <Button
+              variant={mapStyle === 'streets' ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setMapStyle('streets')}
+              className="text-xs px-2 py-1"
+            >
+              🛣️ {t("Ulice", "Streets", "Straßen")}
+            </Button>
+          </div>
+          
           <Button
             variant={filterTypes.includes('kamp') ? "default" : "outline"}
             onClick={() => toggleFilter('kamp')}
@@ -231,11 +260,36 @@ export function InteractiveMap() {
             console.log('Map ready');
           }}
         >
-          <TileLayer
-            url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
-            attribution='Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)'
-            maxZoom={17}
-          />
+          {mapStyle === 'satellite' && (
+            <TileLayer
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+              attribution='Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+              maxZoom={19}
+            />
+          )}
+          {mapStyle === 'terrain' && (
+            <TileLayer
+              url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
+              attribution='Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)'
+              maxZoom={17}
+            />
+          )}
+          {mapStyle === 'streets' && (
+            <TileLayer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              maxZoom={19}
+            />
+          )}
+          
+          {/* Add labels overlay for satellite view */}
+          {mapStyle === 'satellite' && (
+            <TileLayer
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+              attribution=''
+              maxZoom={19}
+            />
+          )}
           <ScaleControl imperial={false} position="bottomright" />
           
           {/* Marker Clustering Group */}
