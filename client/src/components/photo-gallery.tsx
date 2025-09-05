@@ -172,10 +172,19 @@ export function PhotoGallery() {
 
   // Combine gallery images and location images
   useEffect(() => {
+    // Create a set of location names to avoid duplicates
+    const locationNames = new Set(locationImages.map(loc => loc.name.toLowerCase()));
+    
+    // Filter out gallery images that are already represented by location images
+    const filteredGalleryImages = galleryImages.filter(img => {
+      const imgName = img.title_sl.toLowerCase();
+      return !locationNames.has(imgName);
+    });
+    
     const combinedImages = [
-      ...galleryImages,
-      ...locationImages.filter(loc => loc.image).map(loc => ({
-        id: loc.name.toLowerCase().replace(/\s+/g, '-'),
+      ...filteredGalleryImages,
+      ...locationImages.filter(loc => loc.image).map((loc, index) => ({
+        id: `location-${loc.name.toLowerCase().replace(/\s+/g, '-')}-${index}`,
         src: loc.image,
         title_sl: loc.name,
         title_en: loc.name,
