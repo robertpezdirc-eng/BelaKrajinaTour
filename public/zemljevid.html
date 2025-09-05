@@ -1,229 +1,35 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Bela krajina - turistični zemljevid</title>
+    <title>TEST Bela krajina</title>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    
-    <!-- Leaflet JS -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
     <style>
-        body { 
-            margin: 0; 
-            padding: 0; 
-            font-family: 'Arial', sans-serif;
-            background-color: #f0f8f0; 
-        }
-        #map { 
-            height: 100vh; 
-            width: 100%; 
-            border: 2px solid #2c5530;
-        }
-        .leaflet-popup-content { text-align: center; }
-        .leaflet-popup-content img { 
-            width: 100%; 
-            max-width: 250px; 
-            border-radius: 8px; 
-            margin: 10px 0;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        .leaflet-popup-content h3 {
-            margin: 5px 0;
-            color: #2c5530;
-            font-size: 18px;
-        }
-        .leaflet-popup-content p {
-            margin: 5px 0;
-            color: #666;
-            font-size: 14px;
-            line-height: 1.4;
-        }
-        #status {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: rgba(255,255,255,0.9);
-            padding: 5px 10px;
-            border-radius: 5px;
-            z-index: 1000;
-            font-size: 12px;
-        }
+        body { margin: 0; padding: 0; }
+        #map { height: 100vh; width: 100%; }
+        #test { position: fixed; top: 10px; left: 10px; background: yellow; padding: 10px; z-index: 9999; }
     </style>
 </head>
 <body>
-    <div id="status">Nalagam zemljevid...</div>
+    <div id="test">NALOŽI SE LE TA BESEDILO?</div>
     <div id="map"></div>
     
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        const statusDiv = document.getElementById('status');
+        document.getElementById('test').textContent = 'JavaScript deluje!';
         
-        function updateStatus(message) {
-            statusDiv.textContent = message;
-            console.log('🔔', message);
-        }
-        
-        updateStatus('Inicializiram zemljevid...');
-        
-        // Center zemljevida na Belo krajino
         var map = L.map('map').setView([45.5830, 15.1330], 11);
         
-        // Poskusi različne tile layerje eden za drugim
-        let currentTileLayer = null;
-        let tileAttempt = 0;
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        L.marker([45.5611, 15.2286]).addTo(map).bindPopup('TEST marker').openPopup();
         
-        const tileLayers = [
-            // 1. OpenTopoMap - odličen za turizem in naravne parke
-            {
-                name: 'OpenTopoMap',
-                url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-                options: {
-                    attribution: 'Map data: &copy; OpenStreetMap contributors, SRTM | Map style: &copy; OpenTopoMap (CC-BY-SA)',
-                    maxZoom: 17
-                }
-            },
-            // 2. OpenStreetMap standard
-            {
-                name: 'OpenStreetMap',
-                url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-                options: {
-                    attribution: '&copy; OpenStreetMap contributors',
-                    maxZoom: 19
-                }
-            },
-            // 3. Esri World Street Map
-            {
-                name: 'Esri WorldStreet',
-                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-                options: {
-                    attribution: 'Tiles &copy; Esri',
-                    maxZoom: 19
-                }
-            },
-            // 4. OpenStreetMap Deutschland
-            {
-                name: 'OSM Germany',
-                url: 'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
-                options: {
-                    attribution: '&copy; OpenStreetMap contributors',
-                    maxZoom: 18
-                }
-            }
-        ];
-        
-        function tryNextTileLayer() {
-            if (tileAttempt >= tileLayers.length) {
-                updateStatus('❌ Vsi tile layerji niso delovali');
-                return;
-            }
-            
-            const layer = tileLayers[tileAttempt];
-            updateStatus(`Poskušam ${layer.name}...`);
-            
-            if (currentTileLayer) {
-                map.removeLayer(currentTileLayer);
-            }
-            
-            currentTileLayer = L.tileLayer(layer.url, layer.options);
-            
-            let tilesLoaded = 0;
-            let tilesTotal = 0;
-            
-            currentTileLayer.on('tileloadstart', function() {
-                tilesTotal++;
-            });
-            
-            currentTileLayer.on('tileload', function() {
-                tilesLoaded++;
-                if (tilesLoaded >= 3) { // Če se naloži vsaj 3 tile-i, je ok
-                    updateStatus(`✅ ${layer.name} deluje!`);
-                    setTimeout(() => statusDiv.style.display = 'none', 2000);
-                }
-            });
-            
-            currentTileLayer.on('tileerror', function(e) {
-                console.error(`❌ ${layer.name} napaka:`, e);
-                setTimeout(() => {
-                    tileAttempt++;
-                    tryNextTileLayer();
-                }, 1000);
-            });
-            
-            currentTileLayer.addTo(map);
-            
-            // Timeout fallback
-            setTimeout(() => {
-                if (tilesLoaded < 3) {
-                    console.log(`⏰ ${layer.name} timeout, poskušam naslednji...`);
-                    tileAttempt++;
-                    tryNextTileLayer();
-                }
-            }, 5000);
-        }
-        
-        // Začni z prvim tile layerjem
-        tryNextTileLayer();
-
-        // Točne lokacije Bele krajine
-        var locations = [
-            { 
-                name: "Metliški grad", 
-                coords: [45.5611, 15.2286], 
-                iconUrl: "https://cdn-icons-png.flaticon.com/512/1077/1077114.png", 
-                description: "Zgodovinski grad v Metliki", 
-                img: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?ixlib=rb-4.0.3&w=400"
-            },
-            { 
-                name: "Kamp Bela krajina", 
-                coords: [45.5640, 15.1600], 
-                iconUrl: "https://cdn-icons-png.flaticon.com/512/3081/3081648.png", 
-                description: "Prijeten kamp ob reki Kolpi", 
-                img: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?ixlib=rb-4.0.3&w=400"
-            },
-            { 
-                name: "Restavracija Kolpa", 
-                coords: [45.5772, 15.1234], 
-                iconUrl: "https://cdn-icons-png.flaticon.com/512/3595/3595458.png", 
-                description: "Lokalna hrana in specialitete", 
-                img: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?ixlib=rb-4.0.3&w=400"
-            },
-            { 
-                name: "Park Vinica", 
-                coords: [45.5230, 15.1350], 
-                iconUrl: "https://cdn-icons-png.flaticon.com/512/2990/2990507.png", 
-                description: "Prijeten park za sprehode", 
-                img: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&w=400"
-            }
-        ];
-
-        // Dodaj markerje
-        locations.forEach(function(loc, index) {
-            var customIcon = L.icon({
-                iconUrl: loc.iconUrl,
-                iconSize: [40, 40],
-                iconAnchor: [20, 40],
-                popupAnchor: [0, -35]
-            });
-            
-            var marker = L.marker(loc.coords, {icon: customIcon}).addTo(map);
-            marker.bindPopup(`
-                <div style="text-align: center;">
-                    <h3 style="margin: 5px 0; color: #2c5530;">${loc.name}</h3>
-                    <p style="margin: 5px 0; color: #666;">${loc.description}</p>
-                    <img src="${loc.img}" alt="${loc.name}" style="width: 100%; max-width: 250px; border-radius: 8px; margin: 10px 0;">
-                </div>
-            `);
-            
-            console.log(`📍 Marker ${index + 1}: ${loc.name} na ${loc.coords}`);
-        });
-
-        // Dodaj merilo
-        L.control.scale({imperial: false}).addTo(map);
-
-        console.log('🗺️ Bela krajina zemljevid inicializiran!');
+        console.log('ZEMLJEVID TEST - KAJ VIDITE?');
+        document.getElementById('test').textContent = 'ZEMLJEVID NAREJEN - VIDITE MARKER?';
+        document.getElementById('test').style.background = 'lightgreen';
     </script>
 </body>
 </html>

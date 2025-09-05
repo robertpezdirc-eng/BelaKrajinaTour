@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🇸🇮 Bela krajina - direktni dostop</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body { margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        #map { height: 100vh; width: 100%; }
+        #test { 
+            position: fixed; top: 10px; left: 10px; z-index: 9999;
+            background: #ffeb3b; padding: 15px; border-radius: 8px;
+            font-weight: bold; font-size: 16px; border: 2px solid #333;
+        }
+        .success { background: #4caf50 !important; color: white; }
+    </style>
+</head>
+<body>
+    <div id="test">🔄 Testiranje...</div>
+    <div id="map"></div>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const testEl = document.getElementById('test');
+        
+        testEl.textContent = '✅ HTML datoteka se naloži!';
+        
+        try {
+            var map = L.map('map').setView([45.5830, 15.1330], 11);
+            testEl.textContent = '✅ Leaflet mapa kreirana!';
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+            
+            testEl.textContent = '✅ Tile layer dodan!';
+            
+            // 4 lokacije Bele krajine
+            var locations = [
+                { name: "🏰 Metliški grad", coords: [45.5611, 15.2286] },
+                { name: "🏕️ Kamp Bela krajina", coords: [45.5640, 15.1600] },
+                { name: "🍴 Restavracija Kolpa", coords: [45.5772, 15.1234] },
+                { name: "🌳 Park Vinica", coords: [45.5230, 15.1350] }
+            ];
+
+            locations.forEach(function(loc) {
+                L.marker(loc.coords).addTo(map)
+                    .bindPopup('<b>' + loc.name + '</b><br>GPS: ' + loc.coords[0] + ', ' + loc.coords[1]);
+            });
+            
+            testEl.textContent = '🎉 USPEŠNO! ' + locations.length + ' lokacij dodanih!';
+            testEl.className = 'success';
+            
+            setTimeout(() => testEl.style.display = 'none', 5000);
+            
+            console.log('🗺️ Zemljevid Bele krajine uspešno naložen!');
+            
+        } catch (error) {
+            testEl.textContent = '❌ NAPAKA: ' + error.message;
+            testEl.style.background = '#f44336';
+            testEl.style.color = 'white';
+            console.error('NAPAKA:', error);
+        }
+    </script>
+</body>
+</html>
