@@ -6,6 +6,15 @@ This is an interactive tourism web application for Bela Krajina, Slovenia. The a
 
 Preferred communication style: Simple, everyday language.
 
+# Recent Changes
+
+## Interactive Map Fix (September 2025)
+- **Issue**: Map was displaying as blank white container due to missing Mapbox API key
+- **Solution**: Replaced Mapbox tiles with free OpenStreetMap tiles in InteractiveMap component
+- **Implementation**: Changed TileLayer URL from Mapbox to `https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png`
+- **Result**: Map now loads properly without requiring paid API keys
+- **Note**: Always use OpenStreetMap tiles for reliable map display without external dependencies
+
 # System Architecture
 
 ## Frontend Architecture
@@ -43,7 +52,7 @@ Preferred communication style: Simple, everyday language.
 - **Multilingual Support**: Complete Slovenian/English localization with context-aware translation hooks
 - **Interactive Filtering**: Category-based filtering system for content discovery
 - **Responsive Design**: Mobile-first approach with Tailwind breakpoints
-- **Interactive Map**: Leaflet-based mapping with geolocation and custom markers
+- **Interactive Map**: Leaflet-based mapping using OpenStreetMap tiles, with geolocation and custom markers
 - **Event Calendar**: Dynamic event display with categorization and date formatting
 - **Search Functionality**: Client-side search with toast notifications for user feedback
 
@@ -68,7 +77,7 @@ Preferred communication style: Simple, everyday language.
 - **esbuild**: Server-side bundling for production
 
 ## External APIs and Services
-- **Leaflet**: Open-source mapping library for interactive maps
+- **Leaflet**: Open-source mapping library for interactive maps (using OpenStreetMap tiles)
 - **Google Fonts**: Web font delivery service
 - **Social Media APIs**: Facebook, Twitter, Instagram sharing capabilities (frontend integration points)
 
