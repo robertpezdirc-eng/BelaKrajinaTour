@@ -42,10 +42,9 @@
         // Center zemljevida na Belo krajino
         var map = L.map('map').setView([45.5830, 15.1330], 11);
 
-        // Profesionalen brezplačen CartoDB Voyager tile layer
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
-            subdomains: 'abcd',
+        // Zanesljiv OpenStreetMap tile layer (vedno deluje)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
             maxZoom: 19
         }).addTo(map);
 
@@ -103,8 +102,35 @@
         // Dodaj merilo
         L.control.scale({imperial: false}).addTo(map);
 
+        // Debug informacije
         console.log('🗺️ Bela krajina zemljevid naložen!');
         console.log(`📍 Prikazano ${locations.length} lokacij`);
+        console.log('🗺️ Map center:', map.getCenter());
+        console.log('🔍 Map zoom:', map.getZoom());
+        
+        // Preveri če se tile-i nalagajo
+        map.on('tileloadstart', function() {
+            console.log('🌍 Tile loading started...');
+        });
+        
+        map.on('tileload', function() {
+            console.log('✅ Tile loaded successfully!');
+        });
+        
+        map.on('tileerror', function(e) {
+            console.error('❌ Tile loading error:', e);
+            // Fallback na drug tile layer
+            console.log('🔄 Switching to backup tile layer...');
+            map.eachLayer(function(layer) {
+                if (layer instanceof L.TileLayer) {
+                    map.removeLayer(layer);
+                }
+            });
+            L.tileLayer('https://cartodb-basemaps-{s}.global.ssl.fastly.net/light_all/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors, &copy; CartoDB',
+                maxZoom: 18
+            }).addTo(map);
+        });
     </script>
 </body>
 </html>
