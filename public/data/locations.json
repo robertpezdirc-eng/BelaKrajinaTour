@@ -1,9 +1,9 @@
 [
   {
-    "name": "Kamp Podzemelj",
+    "name": "Kamp Bela krajina",
     "type": "kamp",
-    "lat": 45.6142,
-    "lng": 15.3036,
+    "lat": 45.5640,
+    "lng": 15.1600,
     "image": "https://www.kamp-podzemelj.si/wp-content/uploads/2022/06/IMG_20220618_153155-scaled.jpg",
     "alt_sl": "Kamp Podzemelj ob reki Kolpi",
     "alt_en": "Camp Podzemelj by Kolpa River",
@@ -13,10 +13,10 @@
     "description_de": "Ruhiges Camping am kristallklaren Kolpa-Fluss"
   },
   {
-    "name": "Krajinski park Kolpa",
+    "name": "Metliški grad",
     "type": "narava",
-    "lat": 45.6519,
-    "lng": 15.3156,
+    "lat": 45.5611,
+    "lng": 15.2286,
     "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Metlika_-_Grad.jpg/800px-Metlika_-_Grad.jpg",
     "alt_sl": "Metliški grad nad mestom Metlika",
     "alt_en": "Metlika Castle above Metlika town",
@@ -39,10 +39,10 @@
     "description_de": "Wanderwege und schöne Aussichten am Berg Mirna"
   },
   {
-    "name": "Hotel in Restavracija Bela Krajina",
+    "name": "Restavracija Kolpa",
     "type": "restavracija",
-    "lat": 45.6519,
-    "lng": 15.3156,
+    "lat": 45.5772,
+    "lng": 15.1234,
     "image": "https://www.belakrajina.si/wp-content/uploads/2020/03/hotel-bela-krajina-restavracija.jpg",
     "alt_sl": "Hotel in Restavracija Bela Krajina v Metliki",
     "alt_en": "Hotel and Restaurant Bela Krajina in Metlika",
@@ -143,10 +143,10 @@
     "description_de": "Wunderschöne natürliche Quelle mit kristallklarem Wasser"
   },
   {
-    "name": "Kamp Kolpa Vinica",
-    "type": "kamp",
-    "lat": 45.4589,
-    "lng": 15.2547,
+    "name": "Park Vinica",
+    "type": "narava",
+    "lat": 45.5230,
+    "lng": 15.1350,
     "image": "https://loka-ljubno.si/wp-content/uploads/2020/06/IMG_20200614_145836.jpg",
     "alt_sl": "Kamp Loka v naravi",
     "alt_en": "Camp Loka in nature",

@@ -24,28 +24,19 @@ interface RealLocation {
   link?: string;
 }
 
-// Ikone za različne tipe lokacij
+// Emoji ikone za različne tipe lokacij
+const createEmojiIcon = (emoji: string) => L.divIcon({
+  html: `<div style="font-size: 24px; text-align: center;">${emoji}</div>`,
+  iconSize: [30, 30],
+  iconAnchor: [15, 30],
+  className: 'emoji-icon'
+});
+
 const icons = {
-  kamp: L.icon({ 
-    iconUrl: 'https://cdn-icons-png.flaticon.com/512/616/616408.png', 
-    iconSize: [32, 32], 
-    iconAnchor: [16, 32] 
-  }),
-  restavracija: L.icon({ 
-    iconUrl: 'https://cdn-icons-png.flaticon.com/512/685/685352.png', 
-    iconSize: [32, 32], 
-    iconAnchor: [16, 32] 
-  }),
-  aktivnost: L.icon({ 
-    iconUrl: 'https://cdn-icons-png.flaticon.com/512/1046/1046784.png', 
-    iconSize: [32, 32], 
-    iconAnchor: [16, 32] 
-  }),
-  narava: L.icon({ 
-    iconUrl: 'https://cdn-icons-png.flaticon.com/512/684/684908.png', 
-    iconSize: [32, 32], 
-    iconAnchor: [16, 32] 
-  })
+  kamp: createEmojiIcon('🏕️'),
+  restavracija: createEmojiIcon('🍴'),
+  aktivnost: createEmojiIcon('🏃'),
+  narava: createEmojiIcon('🏰')
 };
 
 // Dodaj manjkajoče lokacije iz HTML primera
@@ -194,19 +185,19 @@ export function InteractiveMap() {
       <div className="legend bg-white p-4 border rounded-lg shadow-sm">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
           <div className="flex items-center gap-2">
-            <img src="https://cdn-icons-png.flaticon.com/512/616/616408.png" alt="Kamp" className="w-4 h-4" />
+            <span className="text-lg">🏕️</span>
             {t("Kampi", "Camps", "Camps")}
           </div>
           <div className="flex items-center gap-2">
-            <img src="https://cdn-icons-png.flaticon.com/512/685/685352.png" alt="Restavracija" className="w-4 h-4" />
+            <span className="text-lg">🍴</span>
             {t("Restavracije", "Restaurants", "Restaurants")}
           </div>
           <div className="flex items-center gap-2">
-            <img src="https://cdn-icons-png.flaticon.com/512/684/684908.png" alt="Narava" className="w-4 h-4" />
+            <span className="text-lg">🏰</span>
             {t("Narava", "Nature", "Natur")}
           </div>
           <div className="flex items-center gap-2">
-            <img src="https://cdn-icons-png.flaticon.com/512/1046/1046784.png" alt="Aktivnost" className="w-4 h-4" />
+            <span className="text-lg">🏃</span>
             {t("Aktivnosti", "Activities", "Aktivitäten")}
           </div>
         </div>
@@ -215,8 +206,8 @@ export function InteractiveMap() {
       {/* Map Container - Full Height */}
       <div className="border border-gray-200 rounded-lg overflow-hidden shadow-md">
         <MapContainer 
-          center={[45.5800, 15.3100] as [number, number]} 
-          zoom={12} 
+          center={[45.5830, 15.1330] as [number, number]} 
+          zoom={11} 
           style={{ height: "100vh", width: "100%" }}
           className="z-0"
         >
