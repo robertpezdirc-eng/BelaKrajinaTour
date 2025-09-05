@@ -2,9 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, MapPin, Utensils, Tent, TreePine } from "lucide-react";
+import { Search, MapPin, Utensils, Tent, TreePine, Mountain } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import type { Attraction } from "@shared/schema";
+
+interface RealLocation {
+  name: string;
+  type: 'kamp' | 'restavracija' | 'aktivnost' | 'narava';
+  lat: number;
+  lng: number;
+}
 
 declare global {
   interface Window {
@@ -20,6 +27,7 @@ export function InteractiveMap() {
   
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
+  const [realLocations, setRealLocations] = useState<RealLocation[]>([]);
 
   const { data: attractions } = useQuery<Attraction[]>({
     queryKey: ["/api/attractions"],
@@ -28,6 +36,20 @@ export function InteractiveMap() {
   const { data: pois } = useQuery({
     queryKey: ["/api/pois"],
   });
+
+  // Load real locations data
+  useEffect(() => {
+    const loadRealLocations = async () => {
+      try {
+        const response = await fetch('/data/locations.json');
+        const locations = await response.json();
+        setRealLocations(locations);
+      } catch (error) {
+        console.error('Failed to load real locations:', error);
+      }
+    };
+    loadRealLocations();
+  }, []);
 
   useEffect(() => {
     // Load Leaflet CSS and JS
@@ -51,13 +73,20 @@ export function InteractiveMap() {
   }, []);
 
   useEffect(() => {
-    if (mapInstanceRef.current && (attractions || pois)) {
+    if (mapInstanceRef.current && (attractions || pois || realLocations.length > 0)) {
       updateMarkers();
     }
-  }, [attractions, pois, language, activeFilter]);
+  }, [attractions, pois, realLocations, language, activeFilter]);
 
   const initializeMap = () => {
     if (!mapRef.current || !window.L) return;
+
+    // Clear any existing map instance
+    if (mapInstanceRef.current) {
+      mapInstanceRef.current.remove();
+      mapInstanceRef.current = null;
+      markersRef.current = [];
+    }
 
     mapInstanceRef.current = window.L.map(mapRef.current).setView([45.57, 15.31], 11);
 
@@ -65,7 +94,7 @@ export function InteractiveMap() {
       attribution: "© OpenStreetMap contributors",
     }).addTo(mapInstanceRef.current);
 
-    if (attractions) {
+    if (attractions || realLocations.length > 0) {
       updateMarkers();
     }
   };
@@ -194,6 +223,84 @@ export function InteractiveMap() {
       markersRef.current.push(marker);
       });
     }
+
+    // Add real locations with colored markers
+    realLocations.forEach((location) => {
+      // Apply filter
+      if (activeFilter !== "all") {
+        if (activeFilter === "kampi" && location.type !== "kamp") return;
+        if (activeFilter === "restavracije" && location.type !== "restavracija") return;
+        if (activeFilter === "aktivnosti" && location.type !== "aktivnost") return;
+        if (activeFilter === "narava" && location.type !== "narava") return;
+      }
+
+      // Define marker colors by type
+      const markerColors = {
+        kamp: '#22c55e', // green
+        restavracija: '#ef4444', // red
+        aktivnost: '#3b82f6', // blue
+        narava: '#f97316' // orange
+      };
+
+      const markerColor = markerColors[location.type];
+      
+      // Create colored marker icon
+      const customIcon = window.L.divIcon({
+        html: `<div style="
+          background-color: ${markerColor};
+          width: 20px;
+          height: 20px;
+          border-radius: 50%;
+          border: 3px solid white;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        "></div>`,
+        className: 'custom-colored-marker',
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
+      });
+
+      const marker = window.L.marker([location.lat, location.lng], { icon: customIcon })
+        .addTo(mapInstanceRef.current);
+
+      // Create popup content
+      const typeTranslations = {
+        kamp: { sl: "kamp", en: "camp", de: "Camp" },
+        restavracija: { sl: "restavracija", en: "restaurant", de: "Restaurant" },
+        aktivnost: { sl: "aktivnost", en: "activity", de: "Aktivität" },
+        narava: { sl: "narava", en: "nature", de: "Natur" }
+      };
+
+      const typeText = language === "sl" ? typeTranslations[location.type].sl :
+                      language === "de" ? typeTranslations[location.type].de :
+                      typeTranslations[location.type].en;
+
+      marker.bindPopup(`
+        <div style="max-width: 200px; text-align: center;">
+          <strong style="color: ${markerColor};">${location.name}</strong><br>
+          <span style="
+            display: inline-block;
+            padding: 4px 8px;
+            background: ${markerColor};
+            color: white;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-top: 4px;
+            text-transform: capitalize;
+          ">${typeText}</span>
+        </div>
+      `);
+
+      // Store marker with metadata for search
+      marker._metadata = {
+        name_sl: location.name,
+        name_en: location.name,
+        name_de: location.name,
+        type: location.type,
+        category: location.type
+      };
+
+      markersRef.current.push(marker);
+    });
   };
 
   const handleSearch = () => {
@@ -293,31 +400,44 @@ export function InteractiveMap() {
             {t("Vse", "All", "Alle")}
           </Button>
           <Button
-            variant={activeFilter === "camp" ? "default" : "outline"}
-            onClick={() => setActiveFilter("camp")}
+            variant={activeFilter === "kampi" ? "default" : "outline"}
+            onClick={() => setActiveFilter("kampi")}
             className="flex items-center gap-2"
             data-testid="filter-camps"
+            style={{ backgroundColor: activeFilter === "kampi" ? "#22c55e" : undefined }}
           >
             <Tent className="w-4 h-4" />
             {t("Kampi", "Camps", "Camps")}
           </Button>
           <Button
-            variant={activeFilter === "restaurant" ? "default" : "outline"}
-            onClick={() => setActiveFilter("restaurant")}
+            variant={activeFilter === "restavracije" ? "default" : "outline"}
+            onClick={() => setActiveFilter("restavracije")}
             className="flex items-center gap-2"
             data-testid="filter-restaurants"
+            style={{ backgroundColor: activeFilter === "restavracije" ? "#ef4444" : undefined }}
           >
             <Utensils className="w-4 h-4" />
             {t("Restavracije", "Restaurants", "Restaurants")}
           </Button>
           <Button
-            variant={activeFilter === "activity" ? "default" : "outline"}
-            onClick={() => setActiveFilter("activity")}
+            variant={activeFilter === "aktivnosti" ? "default" : "outline"}
+            onClick={() => setActiveFilter("aktivnosti")}
             className="flex items-center gap-2"
             data-testid="filter-activities"
+            style={{ backgroundColor: activeFilter === "aktivnosti" ? "#3b82f6" : undefined }}
           >
             <TreePine className="w-4 h-4" />
             {t("Aktivnosti", "Activities", "Aktivitäten")}
+          </Button>
+          <Button
+            variant={activeFilter === "narava" ? "default" : "outline"}
+            onClick={() => setActiveFilter("narava")}
+            className="flex items-center gap-2"
+            data-testid="filter-nature"
+            style={{ backgroundColor: activeFilter === "narava" ? "#f97316" : undefined }}
+          >
+            <Mountain className="w-4 h-4" />
+            {t("Narava", "Nature", "Natur")}
           </Button>
         </div>
 

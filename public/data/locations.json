@@ -1,0 +1,80 @@
+[
+  {
+    "name": "Kamp Podzemelj",
+    "type": "kamp",
+    "lat": 45.6475,
+    "lng": 15.2455
+  },
+  {
+    "name": "Kamp Kolpa Vinica",
+    "type": "kamp",
+    "lat": 45.4550,
+    "lng": 15.3240
+  },
+  {
+    "name": "Kamp Krasinec",
+    "type": "kamp",
+    "lat": 45.6230,
+    "lng": 15.2890
+  },
+  {
+    "name": "Kamp Lovšin",
+    "type": "kamp",
+    "lat": 45.6480,
+    "lng": 15.3175
+  },
+  {
+    "name": "Gostilna Müller",
+    "type": "restavracija",
+    "lat": 45.5715,
+    "lng": 15.1850
+  },
+  {
+    "name": "Gostilna Veselič",
+    "type": "restavracija",
+    "lat": 45.6470,
+    "lng": 15.2445
+  },
+  {
+    "name": "Gostilna Kapušin",
+    "type": "restavracija",
+    "lat": 45.6270,
+    "lng": 15.2440
+  },
+  {
+    "name": "Kolpa Adventures",
+    "type": "aktivnost",
+    "lat": 45.6478,
+    "lng": 15.2460
+  },
+  {
+    "name": "Kanu klub Metlika",
+    "type": "aktivnost",
+    "lat": 45.6485,
+    "lng": 15.3155
+  },
+  {
+    "name": "Belokranjski muzej (Metliški grad)",
+    "type": "aktivnost",
+    "lat": 45.6489,
+    "lng": 15.3150
+  },
+  {
+    "name": "Izvir reke Krupe",
+    "type": "narava",
+    "lat": 45.6505,
+    "lng": 15.1920
+  },
+  {
+    "name": "Grad Vinica",
+    "type": "narava",
+    "lat": 45.4560,
+    "lng": 15.3275
+  },
+  {
+    "name": "Metliški grad",
+    "type": "narava",
+    "lat": 45.6488,
+    "lng": 15.3153
+  }
+]
