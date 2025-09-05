@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="utf-8">
+    <title>Bela krajina - Zemljevid</title>
+    <style>
+        body { margin: 0; padding: 0; font-family: Arial, sans-serif; background: #f0f8ff; }
+        .loader {
+            display: flex; align-items: center; justify-content: center;
+            height: 100vh; font-size: 20px; font-weight: bold;
+        }
+        .error { 
+            color: red; background: #ffe6e6; padding: 20px; 
+            margin: 20px; border-radius: 8px; border: 2px solid red;
+        }
+        iframe {
+            width: 100vw; height: 100vh; border: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="loader" class="loader">🔄 Nalagam zemljevid Bele krajine...</div>
+    <div id="error" style="display: none;"></div>
+    <div id="map-container"></div>
+
+    <script>
+        const loader = document.getElementById('loader');
+        const error = document.getElementById('error');
+        const container = document.getElementById('map-container');
+        
+        async function loadMap() {
+            try {
+                console.log('Fetching map HTML from API...');
+                
+                const response = await fetch('/api/map-html');
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('Got data:', data.html ? 'HTML received' : 'No HTML in response');
+                
+                if (!data.html) {
+                    throw new Error('No HTML content received');
+                }
+                
+                // Create iframe and inject HTML
+                const iframe = document.createElement('iframe');
+                iframe.srcdoc = data.html;
+                iframe.onload = () => {
+                    console.log('✅ Map loaded successfully!');
+                    loader.style.display = 'none';
+                };
+                iframe.onerror = (e) => {
+                    throw new Error('Failed to load iframe: ' + e);
+                };
+                
+                container.appendChild(iframe);
+                
+            } catch (e) {
+                console.error('❌ Map loading failed:', e);
+                loader.style.display = 'none';
+                error.style.display = 'block';
+                error.innerHTML = `
+                    <h3>❌ Napaka pri nalaganju zemljevida</h3>
+                    <p><strong>Razlog:</strong> ${e.message}</p>
+                    <p><strong>Rešitev:</strong> Preverite internetno povezavo ali poskusite osvežiti stran.</p>
+                    <button onclick="location.reload()">🔄 Poskusi znova</button>
+                `;
+            }
+        }
+        
+        // Load map when page loads
+        loadMap();
+    </script>
+</body>
+</html>
