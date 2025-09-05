@@ -328,6 +328,102 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Direct zemljevid route (bypasses Vite)  
+  app.get("/zemljevid", (req, res) => {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.send(`<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bela krajina - Turistični zemljevid</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    
+    <style>
+        body { margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        #map { height: 100vh; width: 100vw; background: #e6f3ff; }
+        .status {
+            position: fixed; top: 15px; left: 15px;
+            background: rgba(255,255,255,0.95); padding: 8px 15px;
+            border-radius: 6px; font-size: 14px; font-weight: bold;
+            z-index: 10000; border: 2px solid #2c5530;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .success { background: rgba(100,200,100,0.9); color: white; border-color: green; }
+    </style>
+</head>
+<body>
+    <div id="status" class="status">🔄 Inicializacija...</div>
+    <div id="map"></div>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    
+    <script>
+        const statusEl = document.getElementById('status');
+        
+        function updateStatus(message, success = false) {
+            statusEl.textContent = message;
+            if (success) statusEl.className = 'status success';
+            console.log('[ZEMLJEVID]', message);
+        }
+        
+        try {
+            updateStatus('🗺️ Ustvarjam zemljevid...');
+            
+            const map = L.map('map').setView([45.5830, 15.1330], 11);
+            
+            updateStatus('🌍 Dodajam OpenStreetMap...');
+            
+            const tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap',
+                maxZoom: 18
+            });
+            
+            let loadedTiles = 0;
+            
+            tileLayer.on('tileload', function() {
+                loadedTiles++;
+                if (loadedTiles >= 8) {
+                    updateStatus('✅ Zemljevid deluje!', true);
+                    setTimeout(() => statusEl.style.display = 'none', 2000);
+                }
+            });
+            
+            tileLayer.addTo(map);
+            
+            updateStatus('📍 Dodajam turistične lokacije...');
+            
+            const locations = [
+                { name: "🏰 Metliški grad", coords: [45.5611, 15.2286], desc: "Zgodovinski grad v Metliki" },
+                { name: "🏕️ Kamp Bela krajina", coords: [45.5640, 15.1600], desc: "Kamp ob kristalno čisti reki Kolpi" },
+                { name: "🍴 Restavracija Kolpa", coords: [45.5772, 15.1234], desc: "Tradicionalna belokranjska kulinarika" },
+                { name: "🌳 Park Vinica", coords: [45.5230, 15.1350], desc: "Krajinski park za sprehode ob Kolpi" }
+            ];
+            
+            locations.forEach((loc, i) => {
+                const marker = L.marker(loc.coords).addTo(map);
+                marker.bindPopup(\`<div style="text-align: center; min-width: 200px;">
+                    <h3 style="margin: 10px 0; color: #2c5530;">\${loc.name}</h3>
+                    <p style="margin: 8px 0; color: #666; font-size: 14px;">\${loc.desc}</p>
+                    <small style="color: #999;">GPS: \${loc.coords[0].toFixed(4)}, \${loc.coords[1].toFixed(4)}</small>
+                </div>\`);
+                console.log(\`✅ Marker \${i+1}: \${loc.name}\`);
+            });
+            
+            L.control.scale({imperial: false, position: 'bottomright'}).addTo(map);
+            
+            updateStatus('🎯 Končano - 4 turistične lokacije!', true);
+            
+        } catch (error) {
+            console.error('NAPAKA:', error);
+            updateStatus('❌ NAPAKA: ' + error.message);
+        }
+    </script>
+</body>
+</html>`);
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
