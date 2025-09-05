@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, ScaleControl } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Button } from "@/components/ui/button";
@@ -24,19 +24,32 @@ interface RealLocation {
   link?: string;
 }
 
-// Emoji ikone za različne tipe lokacij
-const createEmojiIcon = (emoji: string) => L.divIcon({
-  html: `<div style="font-size: 24px; text-align: center;">${emoji}</div>`,
-  iconSize: [30, 30],
-  iconAnchor: [15, 30],
-  className: 'emoji-icon'
-});
-
+// Custom ikone za različne tipe lokacij
 const icons = {
-  kamp: createEmojiIcon('🏕️'),
-  restavracija: createEmojiIcon('🍴'),
-  aktivnost: createEmojiIcon('🏃'),
-  narava: createEmojiIcon('🏰')
+  kamp: L.icon({
+    iconUrl: 'https://cdn-icons-png.flaticon.com/512/616/616408.png',
+    iconSize: [40, 40],
+    iconAnchor: [20, 40],
+    popupAnchor: [0, -35]
+  }),
+  restavracija: L.icon({
+    iconUrl: 'https://cdn-icons-png.flaticon.com/512/685/685352.png',
+    iconSize: [40, 40],
+    iconAnchor: [20, 40],
+    popupAnchor: [0, -35]
+  }),
+  aktivnost: L.icon({
+    iconUrl: 'https://cdn-icons-png.flaticon.com/512/1046/1046784.png',
+    iconSize: [40, 40],
+    iconAnchor: [20, 40],
+    popupAnchor: [0, -35]
+  }),
+  narava: L.icon({
+    iconUrl: 'https://cdn-icons-png.flaticon.com/512/684/684908.png',
+    iconSize: [40, 40],
+    iconAnchor: [20, 40],
+    popupAnchor: [0, -35]
+  })
 };
 
 // Dodaj manjkajoče lokacije iz HTML primera
@@ -185,19 +198,19 @@ export function InteractiveMap() {
       <div className="legend bg-white p-4 border rounded-lg shadow-sm">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
           <div className="flex items-center gap-2">
-            <span className="text-lg">🏕️</span>
+            <img src="https://cdn-icons-png.flaticon.com/512/616/616408.png" alt="Kamp" className="w-5 h-5" />
             {t("Kampi", "Camps", "Camps")}
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-lg">🍴</span>
+            <img src="https://cdn-icons-png.flaticon.com/512/685/685352.png" alt="Restavracija" className="w-5 h-5" />
             {t("Restavracije", "Restaurants", "Restaurants")}
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-lg">🏰</span>
+            <img src="https://cdn-icons-png.flaticon.com/512/684/684908.png" alt="Narava" className="w-5 h-5" />
             {t("Narava", "Nature", "Natur")}
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-lg">🏃</span>
+            <img src="https://cdn-icons-png.flaticon.com/512/1046/1046784.png" alt="Aktivnost" className="w-5 h-5" />
             {t("Aktivnosti", "Activities", "Aktivitäten")}
           </div>
         </div>
@@ -213,8 +226,10 @@ export function InteractiveMap() {
         >
           <TileLayer
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            attribution='Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            maxZoom={18}
           />
+          <ScaleControl imperial={false} position="bottomright" />
           
           {/* Render filtered locations */}
           {filteredLocations.map((location, idx) => {
@@ -240,32 +255,32 @@ export function InteractiveMap() {
                 icon={icons[location.type]}
               >
                 <Popup>
-                  <div className="max-w-xs text-center">
+                  <div className="max-w-xs text-center p-2">
                     {location.image && (
                       <img 
                         src={location.image} 
                         alt={location.name}
-                        className="w-full h-24 object-cover rounded mb-2"
+                        className="w-full h-32 object-cover rounded mb-3 shadow-sm"
                         loading="lazy"
                       />
                     )}
-                    <div className="font-bold text-sm mb-1">{location.name}</div>
+                    <div className="font-bold text-base mb-2 text-gray-800">{location.name}</div>
                     {description && (
-                      <div className="text-xs text-gray-600 mb-2">{description}</div>
+                      <div className="text-sm text-gray-600 mb-3 leading-relaxed">{description}</div>
                     )}
                     {location.link && (
-                      <div className="mb-2">
+                      <div className="mb-3">
                         <a 
                           href={location.link} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className="text-blue-500 text-xs underline hover:text-blue-700"
+                          className="inline-block px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-blue-600 transition-colors"
                         >
                           {t("Več informacij", "More info", "Mehr Infos")}
                         </a>
                       </div>
                     )}
-                    <div className="inline-block px-2 py-1 bg-blue-500 text-white text-xs rounded capitalize">
+                    <div className="inline-block px-3 py-1 bg-green-500 text-white text-sm rounded capitalize shadow-sm">
                       {typeText}
                     </div>
                   </div>
