@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Bela Krajina - Turistični zemljevid</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+  <style>
+    #map { height: 100vh; width: 100%; }
+    .leaflet-popup-content a { text-decoration: none; color: #007bff; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    // Inicializacija zemljevida
+    const map = L.map('map').setView([45.5800, 15.3100], 12); // center Bela krajina
+
+    // OpenStreetMap tile layer
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    // Ikone za različne tipe lokacij
+    const icons = {
+      kamp: L.icon({ iconUrl: 'https://cdn-icons-png.flaticon.com/512/616/616408.png', iconSize: [32,32], iconAnchor: [16,32] }),
+      park: L.icon({ iconUrl: 'https://cdn-icons-png.flaticon.com/512/684/684908.png', iconSize: [32,32], iconAnchor: [16,32] }),
+      adrenalinski_park: L.icon({ iconUrl: 'https://cdn-icons-png.flaticon.com/512/1046/1046784.png', iconSize: [32,32], iconAnchor: [16,32] })
+    };
+
+    // Lokacije
+    const locations = [
+      // Kampi
+      { name: "Camping Bela Krajina – Podzemelj", type: "kamp", coords: [45.6142, 15.3036], info: "Škrilje 11, 8332 Gradac<br><a href='https://kamp-podzemelj.si/' target='_blank'>Spletna stran</a>" },
+      { name: "Glamping Kolpa Resort", type: "kamp", coords: [45.5800, 15.3080], info: "Krasinec<br><a href='https://kamzmulcem.si/zeleni-kulinaricni-in-adrenalinski-odklop-v-beli-krajini/' target='_blank'>Informacije</a>" },
+      { name: "Eko vasica Rinčica", type: "kamp", coords: [45.5800, 15.3080], info: "Rinčica<br><a href='https://kamzmulcem.si/zeleni-kulinaricni-in-adrenalinski-odklop-v-beli-krajini/' target='_blank'>Informacije</a>" },
+
+      // Naravne znamenitosti
+      { name: "Lahinja Landscape Park", type: "park", coords: [45.5742, 15.2706], info: "<a href='https://www.belakrajina.si/en/visit-us/natural-attractions/' target='_blank'>Več informacij</a>" },
+      { name: "Krupa Spring", type: "park", coords: [45.5528, 15.3142], info: "<a href='https://www.belakrajina.si/en/visit-us/natural-attractions/' target='_blank'>Več informacij</a>" },
+      { name: "Divji Potok", type: "park", coords: [45.5900, 15.3500], info: "<a href='https://www.belakrajina.si/en/visit-us/natural-attractions/' target='_blank'>Več informacij</a>" },
+
+      // Adrenalinski park
+      { name: "Adrenalinski park Podzemelj", type: "adrenalinski_park", coords: [45.6142, 15.3036], info: "<a href='https://www.belakrajina.si/sl/dozivetja/adrenalinski-park-podzemelj/' target='_blank'>Več informacij</a>" }
+    ];
+
+    // Dodajanje markerjev na zemljevid
+    locations.forEach(loc => {
+      L.marker(loc.coords, { icon: icons[loc.type] }).addTo(map)
+        .bindPopup(`<b>${loc.name}</b><br>${loc.info}`);
+    });
+  </script>
+</body>
+</html>
