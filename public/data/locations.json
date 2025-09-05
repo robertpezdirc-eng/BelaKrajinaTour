@@ -13,17 +13,17 @@
     "description_de": "Ruhiges Camping am kristallklaren Kolpa-Fluss"
   },
   {
-    "name": "Metliški grad",
+    "name": "Krajinski park Kolpa",
     "type": "narava",
-    "lat": 45.6515,
-    "lng": 15.3177,
+    "lat": 45.5500,
+    "lng": 15.1800,
     "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Metlika_-_Grad.jpg/800px-Metlika_-_Grad.jpg",
     "alt_sl": "Metliški grad nad mestom Metlika",
     "alt_en": "Metlika Castle above Metlika town",
     "alt_de": "Schloss Metlika über der Stadt Metlika",
-    "description_sl": "Zgodovinski grad z razgledom na Belo krajino",
-    "description_en": "Historic castle with view over White Carniola",
-    "description_de": "Historisches Schloss mit Blick über Weißkrain"
+    "description_sl": "Krajinski park ob reki Kolpi z bogato biotsko raznovrstnostjo",
+    "description_en": "Landscape park by Kolpa River with rich biodiversity",
+    "description_de": "Landschaftspark am Kolpa-Fluss mit reicher Artenvielfalt"
   },
   {
     "name": "Mirna gora",
@@ -132,8 +132,8 @@
   {
     "name": "Izvir reke Krupe",
     "type": "narava",
-    "lat": 45.6758,
-    "lng": 15.2890,
+    "lat": 45.6231,
+    "lng": 15.2217,
     "image": "https://www.slovenia.info/uploads/media/79905_Izvir_reke_Krupe.jpg",
     "alt_sl": "Izvir reke Krupe z čisto vodo",
     "alt_en": "Krupa River spring with clear water",
