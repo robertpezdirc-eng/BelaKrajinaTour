@@ -217,6 +217,7 @@ export function InteractiveMap() {
           }
         }, 200);
         
+        console.log('User location set to:', coords);
         alert(t("Lokacija pridobljena!", "Location found!", "Standort gefunden!"));
       },
       (error) => {
@@ -260,10 +261,10 @@ export function InteractiveMap() {
     const icon = transportMode === 'walk' ? '🚶' : transportMode === 'bike' ? '🚲' : '🚗';
     
     return L.divIcon({
-      html: `<div style="background: ${color}; border: 3px solid white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 0 10px rgba(0,0,0,0.3);">${icon}</div>`,
+      html: `<div style="background: ${color}; border: 3px solid white; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 0 15px rgba(0,0,0,0.5); z-index: 1000;">${icon}</div>`,
       className: 'user-location-marker',
-      iconSize: [30, 30],
-      iconAnchor: [15, 15]
+      iconSize: [40, 40],
+      iconAnchor: [20, 20]
     });
   };
   
@@ -586,6 +587,7 @@ export function InteractiveMap() {
               <Marker 
                 position={userLocation}
                 icon={getUserLocationIcon()}
+                zIndexOffset={1000}
               >
                 <Popup>
                   <div className="text-center p-2">
@@ -599,6 +601,9 @@ export function InteractiveMap() {
                          transportMode === 'bike' ? t("Kolo", "Bike", "Fahrrad") :
                          t("Avto", "Car", "Auto")}
                       </span>
+                    </div>
+                    <div className="text-xs text-gray-500 mt-1">
+                      {userLocation[0].toFixed(6)}, {userLocation[1].toFixed(6)}
                     </div>
                   </div>
                 </Popup>
