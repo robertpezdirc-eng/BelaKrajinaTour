@@ -15,7 +15,7 @@ import type { Attraction } from "@shared/schema";
 
 interface RealLocation {
   name: string;
-  type: 'kamp' | 'restavracija' | 'aktivnost' | 'narava';
+  type: 'kamp' | 'restavracija' | 'aktivnost' | 'narava' | 'turisticna_kmetija' | 'parkirisce';
   lat: number;
   lng: number;
   image?: string;
@@ -26,6 +26,17 @@ interface RealLocation {
   description_en?: string;
   description_de?: string;
   link?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+  website?: string;
+  opening_hours?: string;
+  price_range?: string;
+  amenities?: string[];
+  rating?: number;
+  parking_available?: boolean;
+  wifi_available?: boolean;
+  pet_friendly?: boolean;
 }
 
 // Custom ikone za različne tipe lokacij
@@ -53,19 +64,42 @@ const icons = {
     iconSize: [40, 40],
     iconAnchor: [20, 40],
     popupAnchor: [0, -35]
+  }),
+  turisticna_kmetija: L.icon({
+    iconUrl: 'https://cdn-icons-png.flaticon.com/512/2990/2990507.png', // farm icon
+    iconSize: [40, 40],
+    iconAnchor: [20, 40],
+    popupAnchor: [0, -35]
+  }),
+  parkirisce: L.icon({
+    iconUrl: 'https://cdn-icons-png.flaticon.com/512/2603/2603479.png', // parking icon
+    iconSize: [40, 40],
+    iconAnchor: [20, 40],
+    popupAnchor: [0, -35]
   })
 };
 
-// Dodaj manjkajoče lokacije iz HTML primera
+// Dodaj manjkajoče lokacije iz HTML primera z detajlnimi informacijami
 const additionalLocations: RealLocation[] = [
   { 
     name: "Glamping Kolpa Resort", 
     type: "kamp", 
     lat: 45.5800, 
     lng: 15.3080, 
-    description_sl: "Glamping ob Kolpi v Krasincih",
-    description_en: "Glamping by Kolpa River in Krasinec",
-    description_de: "Glamping am Kolpa-Fluss in Krasinec",
+    address: "Krasinec 15, 8340 Črnomelj",
+    phone: "+386 7 306 43 00",
+    email: "info@kolpa-resort.si",
+    website: "https://kolpa-resort.si",
+    opening_hours: "April - Oktober: 8:00-20:00",
+    price_range: "€25-45/noč",
+    amenities: ["WiFi", "Restavracija", "Kopanje", "Ribolov", "Kolesarske poti"],
+    rating: 4.5,
+    parking_available: true,
+    wifi_available: true,
+    pet_friendly: true,
+    description_sl: "Luksuzni glamping ob kristalno čisti reki Kolpi z različnimi nastanitvami",
+    description_en: "Luxury glamping by crystal clear Kolpa River with various accommodations",
+    description_de: "Luxus-Glamping am kristallklaren Kolpa-Fluss mit verschiedenen Unterkünften",
     link: "https://kamzmulcem.si/zeleni-kulinaricni-in-adrenalinski-odklop-v-beli-krajini/"
   },
   { 
@@ -107,13 +141,69 @@ const additionalLocations: RealLocation[] = [
     description_en: "Adventure park with zip lines",
     description_de: "Abenteuerpark mit Seilrutschen",
     link: "https://www.belakrajina.si/sl/dozivetja/adrenalinski-park-podzemelj/"
+  },
+  {
+    name: "Gostilna Veselič",
+    type: "restavracija",
+    lat: 45.5647,
+    lng: 15.1783,
+    address: "Črnomelj 54, 8340 Črnomelj",
+    phone: "+386 7 356 70 11",
+    email: "info@gostilna-veselic.si",
+    website: "https://gostilna-veselic.si",
+    opening_hours: "To-Ne: 11:00-22:00, Po: zaprto",
+    price_range: "€8-18/jed",
+    amenities: ["Tradicionalna hrana", "Belokranjske specialitete", "Vinski klet", "Terasa"],
+    rating: 4.6,
+    parking_available: true,
+    wifi_available: true,
+    pet_friendly: false,
+    description_sl: "Tradicionalna gostilna z belokranjskimi specialitetami in domačimi vini",
+    description_en: "Traditional inn with White Carniola specialties and local wines",
+    description_de: "Traditionelles Gasthaus mit Weißkrain-Spezialitäten und lokalen Weinen"
+  },
+  {
+    name: "Turistična kmetija Badovinac",
+    type: "turisticna_kmetija",
+    lat: 45.5521,
+    lng: 15.2100,
+    address: "Podzemelj 34, 8340 Črnomelj",
+    phone: "+386 7 307 12 34",
+    email: "badovinac@gmail.com",
+    opening_hours: "Cel dan po dogovoru",
+    price_range: "€20-35/osebo",
+    amenities: ["Domača hrana", "Vinske kleti", "Konji", "Sadovnjak", "Čebelarstvo"],
+    rating: 4.7,
+    parking_available: true,
+    wifi_available: true,
+    pet_friendly: true,
+    description_sl: "Tradicionalna turistična kmetija z domačo hrano in vini",
+    description_en: "Traditional tourist farm with homemade food and wines",
+    description_de: "Traditioneller Touristenbauernhof mit hausgemachtem Essen und Weinen"
+  },
+  {
+    name: "Parkirišče Kolpa",
+    type: "parkirisce",
+    lat: 45.5789,
+    lng: 15.3012,
+    address: "Ob Kolpi, 8340 Črnomelj",
+    phone: "+386 7 306 20 00",
+    opening_hours: "24/7",
+    price_range: "€2/dan",
+    amenities: ["WC", "Pitnik", "Smeške", "Osvetljeno"],
+    parking_available: true,
+    wifi_available: false,
+    pet_friendly: true,
+    description_sl: "Glavno parkirišče ob reki Kolpi z dostopom do kopališč",
+    description_en: "Main parking by Kolpa River with access to swimming areas",
+    description_de: "Hauptparkplatz am Kolpa-Fluss mit Zugang zu Schwimmbereichen"
   }
 ];
 
 export function InteractiveMap() {
   const { t, language } = useLanguage();
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterTypes, setFilterTypes] = useState<string[]>(['kamp', 'restavracija', 'aktivnost', 'narava']);
+  const [filterTypes, setFilterTypes] = useState<string[]>(['kamp', 'restavracija', 'aktivnost', 'narava', 'turisticna_kmetija', 'parkirisce']);
   const [mapStyle, setMapStyle] = useState<'satellite' | 'terrain' | 'streets'>('satellite');
   const [transportMode, setTransportMode] = useState<'walk' | 'bike' | 'car'>('walk');
   const [searchResults, setSearchResults] = useState<any[]>([]);
@@ -171,23 +261,14 @@ export function InteractiveMap() {
   };
 
   const handleSearch = () => {
-    console.log('handleSearch called, searchQuery:', searchQuery);
-    
-    if (!searchQuery.trim()) {
-      console.log('Empty search query');
-      return;
-    }
+    if (!searchQuery.trim()) return;
     
     if (!userLocation) {
-      console.log('No user location');
       alert(t("Najprej omogočite geolokacijo.", "Please enable geolocation first.", "Bitte aktivieren Sie die Geolokalisierung zuerst."));
       return;
     }
     
-    console.log('allLocations:', allLocations);
-    console.log('allLocations length:', allLocations.length);
-    
-    // Search through all location data
+    // Search through all location data including addresses and details
     const results = allLocations.filter(location => {
       const query = searchQuery.toLowerCase();
       return (
@@ -198,7 +279,9 @@ export function InteractiveMap() {
         (location.description_de && location.description_de.toLowerCase().includes(query)) ||
         (location.alt_sl && location.alt_sl.toLowerCase().includes(query)) ||
         (location.alt_en && location.alt_en.toLowerCase().includes(query)) ||
-        (location.alt_de && location.alt_de.toLowerCase().includes(query))
+        (location.alt_de && location.alt_de.toLowerCase().includes(query)) ||
+        (location.address && location.address.toLowerCase().includes(query)) ||
+        (location.amenities && location.amenities.some(amenity => amenity.toLowerCase().includes(query)))
       );
     });
     
@@ -206,7 +289,6 @@ export function InteractiveMap() {
     if (results.length === 0) {
       // Show some popular destinations as suggestions
       const suggestions = allLocations.slice(0, 5);
-      console.log('No direct matches, showing suggestions:', suggestions);
       
       alert(t(
         `Ni direktnih rezultatov za "${searchQuery}". Prikazujem popularne destinacije v Beli krajini.`,
@@ -226,8 +308,6 @@ export function InteractiveMap() {
       return;
     }
     
-    console.log('Search results:', results);
-    console.log('Search results length:', results.length);
     
     // Add distance and time calculations to results
     const resultsWithDistance = results.map(location => ({
@@ -238,7 +318,6 @@ export function InteractiveMap() {
       carTime: userLocation ? estimateTime(calculateDistance(userLocation[0], userLocation[1], location.lat, location.lng), 'car') : 0
     }));
     
-    console.log('Results with distance:', resultsWithDistance);
     setSearchResults(resultsWithDistance);
     
     if (resultsWithDistance.length === 0) {
@@ -249,7 +328,6 @@ export function InteractiveMap() {
   };
 
   const handleLocateUser = () => {
-    console.log('Geolocation button clicked');
     
     if (!navigator.geolocation) {
       alert(t("Vaša naprava ne podpira geolokacije.", "Your device doesn't support geolocation.", "Ihr Gerät unterstützt keine Geolokalisierung."));
@@ -261,7 +339,6 @@ export function InteractiveMap() {
     
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        console.log('Geolocation success:', position);
         const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
         setUserLocation(coords);
         
@@ -272,7 +349,6 @@ export function InteractiveMap() {
           }
         }, 200);
         
-        console.log('User location set to:', coords);
         alert(t("Lokacija pridobljena!", "Location found!", "Standort gefunden!"));
       },
       (error) => {
@@ -496,7 +572,7 @@ export function InteractiveMap() {
           <div className="flex-1 flex gap-2">
             <Input
               type="text"
-              placeholder={t("Vpiši kamp, restavracija, apartma ali hišno številko", "Enter camp, restaurant, apartment or house number", "Geben Sie Camp, Restaurant, Apartment oder Hausnummer ein")}
+              placeholder={t("Iščite po nazivu, naslovu ali storitvah (WiFi, parkirišče...)", "Search by name, address or services (WiFi, parking...)", "Suchen Sie nach Name, Adresse oder Dienstleistungen (WiFi, Parkplatz...)")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
@@ -846,7 +922,9 @@ export function InteractiveMap() {
               kamp: { sl: "kamp", en: "camp", de: "Camp" },
               restavracija: { sl: "restavracija", en: "restaurant", de: "Restaurant" },
               aktivnost: { sl: "aktivnost", en: "activity", de: "Aktivität" },
-              narava: { sl: "narava", en: "nature", de: "Natur" }
+              narava: { sl: "narava", en: "nature", de: "Natur" },
+              turisticna_kmetija: { sl: "turistična kmetija", en: "tourist farm", de: "Touristenbauernhof" },
+              parkirisce: { sl: "parkirišče", en: "parking", de: "Parkplatz" }
             };
 
             const typeText = language === "sl" ? typeTranslations[location.type].sl :
@@ -879,6 +957,75 @@ export function InteractiveMap() {
                       {description && (
                         <div className="text-sm text-gray-600 mb-3 leading-relaxed">{description}</div>
                       )}
+                      
+                      {/* Detailed Information */}
+                      <div className="text-left space-y-2 mb-3">
+                        {location.address && (
+                          <div className="text-sm">
+                            <span className="font-semibold">📍 {t("Naslov", "Address", "Adresse")}:</span> {location.address}
+                          </div>
+                        )}
+                        {location.phone && (
+                          <div className="text-sm">
+                            <span className="font-semibold">📞 {t("Telefon", "Phone", "Telefon")}:</span> 
+                            <a href={`tel:${location.phone}`} className="text-blue-600 hover:underline ml-1">
+                              {location.phone}
+                            </a>
+                          </div>
+                        )}
+                        {location.email && (
+                          <div className="text-sm">
+                            <span className="font-semibold">✉️ {t("E-pošta", "Email", "E-Mail")}:</span> 
+                            <a href={`mailto:${location.email}`} className="text-blue-600 hover:underline ml-1">
+                              {location.email}
+                            </a>
+                          </div>
+                        )}
+                        {location.opening_hours && (
+                          <div className="text-sm">
+                            <span className="font-semibold">🕒 {t("Odpiralni časi", "Opening hours", "Öffnungszeiten")}:</span> {location.opening_hours}
+                          </div>
+                        )}
+                        {location.price_range && (
+                          <div className="text-sm">
+                            <span className="font-semibold">💰 {t("Cena", "Price", "Preis")}:</span> {location.price_range}
+                          </div>
+                        )}
+                        {location.rating && (
+                          <div className="text-sm">
+                            <span className="font-semibold">⭐ {t("Ocena", "Rating", "Bewertung")}:</span> {location.rating}/5
+                          </div>
+                        )}
+                        {location.amenities && location.amenities.length > 0 && (
+                          <div className="text-sm">
+                            <span className="font-semibold">🏷️ {t("Storitve", "Services", "Dienstleistungen")}:</span>
+                            <div className="flex flex-wrap gap-1 mt-1">
+                              {location.amenities.map((amenity, index) => (
+                                <span key={index} className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">
+                                  {amenity}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        <div className="flex flex-wrap gap-2 text-xs">
+                          {location.parking_available && (
+                            <span className="bg-green-100 text-green-800 px-2 py-1 rounded">
+                              🅿️ {t("Parkirišče", "Parking", "Parkplatz")}
+                            </span>
+                          )}
+                          {location.wifi_available && (
+                            <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                              📶 WiFi
+                            </span>
+                          )}
+                          {location.pet_friendly && (
+                            <span className="bg-orange-100 text-orange-800 px-2 py-1 rounded">
+                              🐕 {t("Dovoljeni hišni ljubljenčki", "Pet friendly", "Haustiere erlaubt")}
+                            </span>
+                          )}
+                        </div>
+                      </div>
                       
                       {/* Distance and time information */}
                       {distance && (
